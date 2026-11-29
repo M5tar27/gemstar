@@ -15813,20 +15813,19 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
 })();
 </script>
 
-  <!-- Floating social links: small, tucked against the right edge, always visible -->
+  <!-- Floating social links: bottom-left, stacked above the chat bubble, Gemstar cyan-to-pink -->
   <style>
-    #social-rail{ position:fixed; right:8px; top:50%; transform:translateY(-50%); z-index:300; display:flex; flex-direction:column; gap:8px; padding:8px 6px; border-radius:999px; background:rgba(16,16,24,0.55); border:1px solid rgba(0,245,255,0.16); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0.75; transition:opacity .2s, transform .2s; }
-    #social-rail:hover, #social-rail:focus-within{ opacity:1; }
-    #social-rail a{ position:relative; display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; color:var(--ink,#EAF0FF); transition:background .15s, color .15s, transform .15s; }
-    #social-rail a:hover, #social-rail a:focus-visible{ background:rgba(0,245,255,0.16); color:#00F5FF; transform:scale(1.12); outline:none; }
-    #social-rail svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    #social-rail{ position:fixed; left:16px; bottom:calc(86px + env(safe-area-inset-bottom, 0px)); z-index:300; display:flex; flex-direction:column; gap:10px; }
+    #social-rail a{ position:relative; display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; color:#0A0A12; background:linear-gradient(135deg,#00F5FF 0%,#FF2E88 100%); box-shadow:0 4px 16px rgba(0,0,0,0.5), 0 0 14px rgba(0,245,255,0.35); transition:transform .15s, box-shadow .15s, filter .15s; }
+    #social-rail a:hover, #social-rail a:focus-visible{ transform:scale(1.1); filter:brightness(1.1); box-shadow:0 6px 20px rgba(0,0,0,0.55), 0 0 20px rgba(255,46,136,0.55); outline:none; }
+    #social-rail svg{ width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
     #social-rail svg .f{ fill:currentColor; stroke:none; }
-    #social-rail a::after{ content:attr(data-tip); position:absolute; right:40px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:0.72rem; padding:4px 8px; border-radius:6px; background:#101018; color:#EAF0FF; border:1px solid rgba(0,245,255,0.25); opacity:0; pointer-events:none; transition:opacity .15s; }
+    #social-rail a::after{ content:attr(data-tip); position:absolute; left:58px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:0.78rem; font-weight:600; padding:5px 10px; border-radius:8px; background:#101018; color:#EAF0FF; border:1px solid rgba(0,245,255,0.3); opacity:0; pointer-events:none; transition:opacity .15s; }
     #social-rail a:hover::after, #social-rail a:focus-visible::after{ opacity:1; }
     @media (max-width:700px){
-      #social-rail{ right:4px; gap:4px; padding:6px 4px; opacity:0.6; }
-      #social-rail a{ width:28px; height:28px; }
-      #social-rail svg{ width:16px; height:16px; }
+      #social-rail{ left:14px; gap:8px; }
+      #social-rail a{ width:42px; height:42px; }
+      #social-rail svg{ width:23px; height:23px; }
       #social-rail a::after{ display:none; }
     }
     @media print{ #social-rail{ display:none; } }
