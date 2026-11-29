@@ -2026,6 +2026,11 @@
           <span data-i18n="recordFxReverbLabel">✨ Add a touch of reverb to your monitor</span>
         </label>
           <p class="record-hint record-fx-monitor-hint" data-i18n="recordFxReverbHint">Off by default — turn on if you want a little reverb while you track. Never affects your recorded take either way.</p>
+          <label class="record-fx-monitor-row">
+          <input type="checkbox" id="clean-noise-toggle" checked />
+          <span data-i18n="cleanNoiseLabel">🧹 Clean background noise</span>
+        </label>
+          <p class="record-hint record-fx-monitor-hint" data-i18n="cleanNoiseHint">On by default. Turns down room noise (fans, hum, hiss) in recordings and uploads, only when it needs it. Clean studio takes are left alone.</p>
           <button type="button" class="icon-btn small" id="btn-calibrate-sync" data-i18n="calibrateSyncBtn">🎯 Calibrate your timing</button>
           <p class="record-hint" data-i18n="calibrateSyncHint">Tap this, then tap TAP (or hit spacebar) right when you hear each of the 6 clicks that play. It measures your real delay and uses it for every vocal you record from now on.</p>
         </details>
@@ -2427,6 +2432,8 @@ recordInterfaceMonitorTip:"🎚️ Audio interface detected — turning off “H
       recordFxMonitorLabel:"🎧 Hear yourself while tracking",
       recordFxMonitorHint:"On by default so you can hear yourself while tracking. Headphones only — turn this off if you're on speakers, or you'll get feedback.",
       recordFxReverbLabel:"✨ Add a touch of reverb to your monitor",
+      cleanNoiseLabel:"🧹 Clean background noise",
+      cleanNoiseHint:"On by default. Turns down room noise (fans, hum, hiss) in recordings and uploads, only when it needs it. Clean studio takes are left alone.",
       recordFxReverbHint:"Off by default — turn on if you want a little reverb while you track. Never affects your recorded take either way.",
       recMoreSummary:"More recording options",
       calibrateSyncBtn:"🎯 Calibrate your timing",
@@ -2687,6 +2694,8 @@ recordInterfaceMonitorTip:"🎚️ Interfaz de audio detectada — apagar “Esc
       recordFxMonitorLabel:"🎧 Escúchate mientras grabas",
       recordFxMonitorHint:"Activado de forma predeterminada para que te escuches mientras grabas. Solo con audífonos — apágalo si usas bocinas, o tendrás retroalimentación (feedback).",
       recordFxReverbLabel:"✨ Agregar un toque de reverb a tu monitor",
+      cleanNoiseLabel:"🧹 Limpiar ruido de fondo",
+      cleanNoiseHint:"Activado de forma predeterminada. Baja el ruido del cuarto (ventiladores, zumbido, siseo) en grabaciones y archivos subidos, solo cuando hace falta. Las tomas de estudio limpias no se tocan.",
       recordFxReverbHint:"Desactivado de forma predeterminada — actívalo si quieres un poco de reverb mientras grabas. Nunca afecta tu toma grabada.",
       recMoreSummary:"Más opciones de grabación",
       calibrateSyncBtn:"🎯 Calibra tu sincronización",
@@ -5586,7 +5595,8 @@ registerProcessor('gemstar-analysis-tap', GemstarAnalysisTapProcessor);
       var reader = new FileReader();
       reader.onload = function(e){
         ctx.decodeAudioData(e.target.result.slice(0), function(buf){
-          resolve(autoNormalizeBuffer(buf));
+          // Turn down room noise first (only when the take needs it), then level it.
+          gemCleanBuffer(buf).then(function(b){ resolve(autoNormalizeBuffer(b)); });
         }, function(){ resolve(null); });
       };
       reader.onerror = function(){ resolve(null); };
@@ -6258,6 +6268,127 @@ function gemFft(re, im, inverse){
     }
   }
   if (inverse) for (i = 0; i < n; i++){ re[i] /= n; im[i] /= n; }
+}
+
+/* ---- Background-noise cleaner (spectral, runs once on a decoded take) ----
+   Phone and laptop mics pick up the room (fans, AC, hum, hiss). Gemstar's compression and the
+   M5tar / Jewels boosts then lift all of it. This learns what the noise looks like from the quiet
+   moments of the take itself and turns it down, leaving the voice alone.
+   - Measures how far the voice sits above the noise. A clean studio take (large gap) is left
+     untouched; a take where voice and noise can't be told apart (tiny gap) is left untouched too.
+   - Otherwise reduces by a modest, gap-dependent amount (never more than ~16 dB), so the voice
+     never turns watery. Runs on the buffer once, before normalizing, in plain JS, so it behaves
+     the same in Chrome, Safari and the native app. */
+var GEM_CLEAN_N = 2048, GEM_CLEAN_H = 1024;
+function gemCleanYield(){ return new Promise(function(r){ setTimeout(r, 0); }); } // keeps the page responsive on long takes
+function gemCleanWindow(){
+  var w = new Float64Array(GEM_CLEAN_N);
+  for (var i = 0; i < GEM_CLEAN_N; i++) w[i] = Math.sin(Math.PI * (i + 0.5) / GEM_CLEAN_N); // sqrt-Hann: analysis * synthesis sums to 1 at 50% overlap
+  return w;
+}
+// Returns {depthDb, snrDb, apply} describing what the cleaner would do. Does not modify x.
+async function gemCleanAnalyze(x, sr){
+  var N = GEM_CLEAN_N, H = GEM_CLEAN_H, K = N / 2 + 1, win = gemCleanWindow();
+  var frames = Math.floor((x.length - N) / H) + 1;
+  if (frames < 24) return {apply:false, reason:"too short"};
+  var HB = 160, DBMIN = -120, DBSTEP = 1.25;            // histogram of per-bin magnitude in dB
+  var hist = new Uint32Array(K * HB), seen = 0;
+  var re = new Float64Array(N), im = new Float64Array(N), eDb = [];
+  var stride = frames > 400 ? 2 : 1;
+  for (var t = 0; t < frames; t += stride){
+    if ((t & 255) === 0) await gemCleanYield();
+    var o = t * H;
+    for (var i = 0; i < N; i++){ re[i] = x[o + i] * win[i]; im[i] = 0; }
+    gemFft(re, im, false);
+    var e = 0;
+    for (var k = 0; k < K; k++){
+      var m2 = re[k]*re[k] + im[k]*im[k];
+      e += m2;
+      var db = 10 * Math.log10(m2 + 1e-20);
+      var b = Math.floor((db - DBMIN) / DBSTEP); if (b < 0) b = 0; else if (b >= HB) b = HB - 1;
+      hist[k * HB + b]++;
+    }
+    eDb.push(10 * Math.log10(e + 1e-20));
+    seen++;
+  }
+  // per-bin noise power from the 8th percentile of the magnitude over time (deliberately a bit low: leftover noise is harmless, cutting voice is not)
+  var noise = new Float64Array(K), target = Math.max(1, Math.floor(seen * 0.08));
+  for (k = 0; k < K; k++){
+    var c = 0, bb = 0;
+    for (; bb < HB; bb++){ c += hist[k * HB + bb]; if (c >= target) break; }
+    var pdb = DBMIN + (bb + 0.5) * DBSTEP;                // dB of |X|^2 at the 15th percentile
+    noise[k] = Math.pow(10, pdb / 10) * 4.6;              // 8th-percentile magnitude -> approx. mean noise power (deliberately a bit low: leftover noise is harmless, cutting voice is not)
+  }
+  var sm = new Float64Array(K);                           // light smoothing across frequency (keeps hum lines)
+  for (k = 0; k < K; k++){ var a = noise[Math.max(0, k-1)], b2 = noise[k], c2 = noise[Math.min(K-1, k+1)]; sm[k] = 0.25*a + 0.5*b2 + 0.25*c2; }
+  var nTot = 0; for (k = 0; k < K; k++) nTot += sm[k];
+  var noiseDb = 10 * Math.log10(nTot + 1e-20);
+  eDb.sort(function(p, q){ return p - q; });
+  var speechDb = eDb[Math.floor(eDb.length * 0.9)];
+  var snr = speechDb - noiseDb;
+  var res = {apply:false, snrDb:snr, noise:sm};
+  if (!(snr > 8)) { res.reason = "voice and noise too close to tell apart"; return res; }
+  if (snr >= 46) { res.reason = "already clean"; return res; }
+  var depth = Math.max(5, Math.min(16, 25 - 0.46 * snr));
+  res.apply = true; res.depthDb = depth;
+  return res;
+}
+// Cleans one channel in place-free fashion: returns a new Float32Array the same length.
+async function gemCleanChannel(x, sr, plan){
+  var N = GEM_CLEAN_N, H = GEM_CLEAN_H, K = N / 2 + 1, win = gemCleanWindow();
+  var noise = plan.noise, gmin = Math.pow(10, -plan.depthDb / 20), gmin2 = gmin * gmin;
+  var BETA = 0.92, OVER = 1.25;
+  var len = x.length, out = new Float32Array(len);
+  var pad = new Float32Array(len + N + H);               // H of lead-in so the first samples get full overlap
+  pad.set(x, H);
+  var frames = Math.floor((pad.length - N) / H) + 1;
+  var re = new Float64Array(N), im = new Float64Array(N);
+  var prevG2 = new Float64Array(K), prevX2 = new Float64Array(K), G = new Float64Array(K);
+  for (var k = 0; k < K; k++){ prevG2[k] = 1; prevX2[k] = noise[k]; }
+  var acc = new Float32Array(pad.length);
+  for (var t = 0; t < frames; t++){
+    if ((t & 127) === 0) await gemCleanYield();
+    var o = t * H;
+    for (var i = 0; i < N; i++){ re[i] = pad[o + i] * win[i]; im[i] = 0; }
+    gemFft(re, im, false);
+    for (k = 0; k < K; k++){
+      var x2 = re[k]*re[k] + im[k]*im[k], n2 = noise[k] * OVER + 1e-20;
+      var gamma = x2 / n2;
+      var xi = BETA * (prevG2[k] * prevX2[k] / n2) + (1 - BETA) * Math.max(gamma - 1, 0);
+      var g = xi / (1 + xi);
+      if (g < gmin) g = gmin;
+      G[k] = g; prevG2[k] = g * g; prevX2[k] = x2;
+    }
+    for (k = 0; k < K; k++){ re[k] *= G[k]; im[k] *= G[k]; if (k > 0 && k < N / 2){ re[N-k] = re[k]; im[N-k] = -im[k]; } }
+    im[0] = 0; im[N/2] = 0;
+    gemFft(re, im, true);
+    for (i = 0; i < N; i++) acc[o + i] += re[i] * win[i];
+  }
+  for (i = 0; i < len; i++) out[i] = acc[H + i];
+  return out;
+}
+
+function gemCleanEnabled(){
+  try { return localStorage.getItem("gemstar_clean") !== "0"; } catch(e){ return true; }
+}
+// Called on every decoded vocal before it is normalized. Returns the same AudioBuffer (cleaned in place),
+// or untouched when the take is already clean, can't be judged, or the user turned the cleaner off.
+async function gemCleanBuffer(buf){
+  try {
+    if (!buf || !gemCleanEnabled() || buf.length < GEM_CLEAN_N * 24) return buf;
+    var sr = buf.sampleRate, did = [];
+    for (var c = 0; c < buf.numberOfChannels; c++){
+      var data = buf.getChannelData(c);
+      var plan = await gemCleanAnalyze(data, sr);
+      if (!plan.apply) continue;
+      var out = await gemCleanChannel(data, sr, plan);
+      data.set(out);
+      did.push({snrDb: Math.round(plan.snrDb), depthDb: Math.round(plan.depthDb)});
+    }
+    buf._gemCleaned = did;
+    try { if (did.length) console.log("[Gemstar] background noise cleaned", JSON.stringify(did)); } catch(e){}
+  } catch(e){ try { console.warn("noise cleaner skipped", e); } catch(e2){} }
+  return buf;
 }
 
   var recordMonitorRef = null; // what the monitor is playing right now: {buf, offset, loop} (beat only, see gemMonitorRefSignal)
@@ -15323,6 +15454,14 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
     });
   }
 
+  var cleanToggle = document.getElementById("clean-noise-toggle");
+  if (cleanToggle){
+    try { cleanToggle.checked = localStorage.getItem("gemstar_clean") !== "0"; } catch(e){}
+    cleanToggle.addEventListener("change", function(){
+      try { localStorage.setItem("gemstar_clean", cleanToggle.checked ? "1" : "0"); } catch(e){}
+    });
+  }
+
   var renderToggle = document.getElementById("render-toggle");
   if (renderToggle){
     try { renderToggle.checked = !!(window.gemstarRenderAheadOn && window.gemstarRenderAheadOn()); } catch(e){}
@@ -15673,4 +15812,38 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
   }
 })();
 </script>
+
+  <!-- Floating social links: small, tucked against the right edge, always visible -->
+  <style>
+    #social-rail{ position:fixed; right:8px; top:50%; transform:translateY(-50%); z-index:300; display:flex; flex-direction:column; gap:8px; padding:8px 6px; border-radius:999px; background:rgba(16,16,24,0.55); border:1px solid rgba(0,245,255,0.16); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0.75; transition:opacity .2s, transform .2s; }
+    #social-rail:hover, #social-rail:focus-within{ opacity:1; }
+    #social-rail a{ position:relative; display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; color:var(--ink,#EAF0FF); transition:background .15s, color .15s, transform .15s; }
+    #social-rail a:hover, #social-rail a:focus-visible{ background:rgba(0,245,255,0.16); color:#00F5FF; transform:scale(1.12); outline:none; }
+    #social-rail svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    #social-rail svg .f{ fill:currentColor; stroke:none; }
+    #social-rail a::after{ content:attr(data-tip); position:absolute; right:40px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:0.72rem; padding:4px 8px; border-radius:6px; background:#101018; color:#EAF0FF; border:1px solid rgba(0,245,255,0.25); opacity:0; pointer-events:none; transition:opacity .15s; }
+    #social-rail a:hover::after, #social-rail a:focus-visible::after{ opacity:1; }
+    @media (max-width:700px){
+      #social-rail{ right:4px; gap:4px; padding:6px 4px; opacity:0.6; }
+      #social-rail a{ width:28px; height:28px; }
+      #social-rail svg{ width:16px; height:16px; }
+      #social-rail a::after{ display:none; }
+    }
+    @media print{ #social-rail{ display:none; } }
+  </style>
+  <nav id="social-rail" aria-label="Gemstar on social media">
+    <a href="https://www.instagram.com/gemstaraudio/" target="_blank" rel="noopener noreferrer" aria-label="Gemstar on Instagram" data-tip="Instagram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="f" cx="17.2" cy="6.8" r="1.1"/></svg>
+    </a>
+    <a href="https://www.tiktok.com/@gemstaraudio" target="_blank" rel="noopener noreferrer" aria-label="Gemstar on TikTok" data-tip="TikTok">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.2a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 4c.4 2.6 2.2 4.4 5 4.6"/></svg>
+    </a>
+    <a href="https://www.youtube.com/channel/UCYBTI9yIadIa3yUXN7zdb_g" target="_blank" rel="noopener noreferrer" aria-label="Gemstar on YouTube" data-tip="YouTube">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5.5" width="18.4" height="13" rx="4"/><path class="f" d="M10.2 9.3v5.4l4.7-2.7z"/></svg>
+    </a>
+  </nav>
+  <script>
+    // Inside the native Gemstar app the platform links belong to the store listing, not the player screen.
+    try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { var sr = document.getElementById("social-rail"); if (sr) sr.remove(); } } catch(e){}
+  </script>
 </body></html>
