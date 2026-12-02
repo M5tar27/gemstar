@@ -1069,10 +1069,12 @@
     transition:height .07s linear, opacity .07s linear;
   }
   .knob{
-    position:relative; width:clamp(52px,9vw,74px); aspect-ratio:1; touch-action:none; cursor:grab;
+    position:relative; width:clamp(52px,9vw,74px); aspect-ratio:1; touch-action:manipulation; cursor:grab;
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
     --glow:0.15; --knob-color:var(--cyan);
   }
   .knob:active{cursor:grabbing;}
+  .knob.gs-engaged{ outline:2px solid var(--knob-color); outline-offset:4px; border-radius:50%; }
   .knob.locked{ opacity:0.32; cursor:not-allowed; filter:grayscale(0.7) !important; }
   .knob.locked:active{ cursor:not-allowed; }
   .knob.locked::after{
@@ -1392,6 +1394,28 @@
   .clip-row{display:flex; gap:8px;}
   .clip-msg{font-size:0.78rem; color:var(--ok); margin:12px 0 0; min-height:1.2em; line-height:1.45;}
   .clip-msg.err{color:var(--danger);}
+
+  /* Knob demo recorder */
+  #demo-overlay{
+    display:none; position:fixed; inset:0; z-index:410; align-items:center; justify-content:center;
+    padding:16px; background:rgba(6,6,12,0.78); overflow-y:auto;
+  }
+  #demo-overlay.show{display:flex;}
+  #demo-overlay.rec{background:transparent; pointer-events:none; align-items:flex-end; overflow:visible; padding-bottom:max(16px, env(safe-area-inset-bottom));}
+  #demo-overlay.rec .clip-card{pointer-events:auto; max-width:420px; padding:16px; box-shadow:0 12px 44px rgba(0,0,0,0.75);}
+  #demo-overlay.rec h3, #demo-overlay.rec .clip-x{display:none;}
+  .demo-rec-row{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-family:var(--font-display); font-size:1.05rem; color:var(--ink);}
+  .demo-dot{width:12px; height:12px; border-radius:50%; background:#FF3B5C; animation:demo-pulse 1s ease-in-out infinite;}
+  @keyframes demo-pulse{0%,100%{opacity:1;} 50%{opacity:0.25;}}
+  .demo-flips{margin-left:auto; font-size:0.78rem; color:var(--ink-dim); font-family:var(--font-body);}
+  .demo-flip{
+    width:100%; min-height:64px; padding:16px; border-radius:16px; border:2px solid var(--line-strong);
+    background:var(--bg); color:var(--ink-muted); font-family:var(--font-display); font-weight:700;
+    font-size:1.05rem; letter-spacing:0.04em; cursor:pointer;
+  }
+  .demo-flip.on{border-color:var(--ok); background:var(--ok); color:#0A0A12;}
+  .demo-stop{width:100%; flex:none; margin-top:12px;}
+  #demo-audio{display:block; width:100%;}
 
   .gate-card{
     max-width:360px; width:100%; background:var(--bg-panel); border:1px solid var(--line-strong);
@@ -1732,6 +1756,48 @@
             <button type="button" class="clip-ghost" id="clip-redo">Make another</button>
           </div>
           <p class="clip-msg" id="clip-done-msg"></p>
+        </div>
+      </div>
+    </div>
+    <div id="demo-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-title-h">
+      <div class="clip-card" id="demo-card">
+        <button class="clip-x" id="demo-close" type="button" aria-label="Close">&times;</button>
+        <h3 id="demo-title-h">Record a knob demo</h3>
+        <div id="demo-step-setup">
+          <p class="clip-sub">Records exactly what you hear while your mix plays and you flip a knob ON and OFF, so your demo video has the real before-and-after sound. Saves as audio you can drop into any video editor.</p>
+          <div class="clip-lbl">What to flip on and off</div>
+          <div class="clip-lens" id="demo-targets">
+            <button type="button" class="clip-len on" data-t="m5tar">M5tar</button>
+            <button type="button" class="clip-len" data-t="jewels">Jewels</button>
+            <button type="button" class="clip-len" data-t="both">Both</button>
+            <button type="button" class="clip-len" data-t="all">All</button>
+          </div>
+          <label class="clip-check"><input type="checkbox" id="demo-auto" checked /> <span>Flip it for me every few seconds</span></label>
+          <div class="clip-lens" id="demo-secs">
+            <button type="button" class="clip-len" data-sec="2">2s</button>
+            <button type="button" class="clip-len on" data-sec="4">4s</button>
+            <button type="button" class="clip-len" data-sec="8">8s</button>
+          </div>
+          <p class="clip-hint">Starts from your playhead and plays out loud while it records. It always begins with the effect OFF so people hear the plain vocal first. A big ON / OFF button stays on screen so you can flip it yourself too. &ldquo;All&rdquo; flips your whole chain (like the A/B button).</p>
+          <button type="button" class="clip-primary" id="demo-start">Start recording</button>
+          <p class="clip-msg err" id="demo-msg"></p>
+        </div>
+        <div id="demo-step-rec" hidden>
+          <div class="demo-rec-row"><span class="demo-dot"></span><span id="demo-time">0:00</span><span id="demo-flips" class="demo-flips">0 flips</span></div>
+          <button type="button" class="demo-flip" id="demo-flip">EFFECT OFF &mdash; tap to turn ON</button>
+          <button type="button" class="clip-ghost demo-stop" id="demo-stop">Stop &amp; save</button>
+        </div>
+        <div id="demo-step-done" hidden>
+          <audio id="demo-audio" controls preload="auto"></audio>
+          <div class="clip-row" style="margin-top:12px">
+            <button type="button" class="clip-ghost" id="demo-save-wav">Save WAV</button>
+            <button type="button" class="clip-ghost" id="demo-save-mp3">Save MP3</button>
+            <button type="button" class="clip-ghost" id="demo-share">Share&hellip;</button>
+          </div>
+          <div class="clip-row" style="margin-top:8px">
+            <button type="button" class="clip-ghost" id="demo-redo">Record another</button>
+          </div>
+          <p class="clip-msg" id="demo-done-msg"></p>
         </div>
       </div>
     </div>
@@ -2169,6 +2235,7 @@
       <button class="icon-btn" id="btn-export" type="button" data-i18n="exportBtn">Export</button>
       <button class="icon-btn" id="btn-export-stems" type="button" data-i18n="stemsBtn">⬇ Export Stems</button>
       <button class="icon-btn clip-open-btn" id="btn-share-clip" type="button">Share Clip</button>
+      <button class="icon-btn clip-open-btn" id="btn-demo-rec" type="button">Record Demo</button>
     </div>
     <p class="export-note" data-i18n="exportNote">Downloads a real file encoded right in your browser — MP3 for easy sharing, or WAV (24-bit, uncompressed) for the cleanest quality to bring into another DAW. Capturing the audio happens in real time, so it takes as long as the track; encoding after that is quick.</p>
     <p class="export-note" data-i18n="stemsNote">Unlimited: Export Stems downloads every processed vocal as its own 24-bit WAV (in one .zip), lined up from the start of the song, so you can finish the mix in any DAW.</p>
@@ -3203,9 +3270,42 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     clearTimeout(knobInfoHideTimer);
   }
 
+  /* Touch "grab" gate. On a phone a finger that lands on a knob while you are just scrolling the
+     page used to turn the knob (the knob took over the touch immediately). Now a touch only grabs
+     a knob after a brief hold (GS_TOUCH_HOLD_MS) without moving; if the finger starts to move
+     before that, the knob lets go and the page scrolls normally. Once grabbed, the page is locked
+     (touchmove is cancelled) so sliding up/down only moves the knob. Mouse and pen are unchanged. */
+  var GS_TOUCH_HOLD_MS = 170, GS_TOUCH_SLOP = 8;
+  function gemTouchGate(knob, onEngage){
+    var t = {active:false, engaged:false, timer:0, x:0, y:0, cy:0};
+    knob.addEventListener("touchmove", function(e){ if (t.engaged && e.cancelable) e.preventDefault(); }, {passive:false});
+    t.start = function(e){
+      t.stop(); t.active = true; t.x = e.clientX; t.y = e.clientY; t.cy = e.clientY;
+      t.timer = setTimeout(function(){
+        if (!t.active) return;
+        t.engaged = true;
+        try { knob.setPointerCapture(e.pointerId); } catch(_){}
+        knob.classList.add("gs-engaged");
+        if (navigator.vibrate){ try { navigator.vibrate(10); } catch(_){} }
+        onEngage(t.cy);
+      }, GS_TOUCH_HOLD_MS);
+    };
+    // returns "drag" once grabbed, "wait" while still deciding, "scroll" if the finger moved first (knob lets go)
+    t.track = function(e){
+      t.cy = e.clientY;
+      if (t.engaged) return "drag";
+      if (!t.active) return "scroll";
+      if (Math.abs(e.clientX - t.x) > GS_TOUCH_SLOP || Math.abs(e.clientY - t.y) > GS_TOUCH_SLOP){ t.stop(); return "scroll"; }
+      return "wait";
+    };
+    t.stop = function(){ t.active = false; t.engaged = false; clearTimeout(t.timer); t.timer = 0; knob.classList.remove("gs-engaged"); };
+    return t;
+  }
+
   function wireKnobDrag(knob, id){
     var dragging = false, startY = 0, startVal = 0;
     var RANGE_PX = 160;
+    var gate = gemTouchGate(knob, function(cy){ dragging = true; startY = cy; startVal = values[id]; });
     var longPressTimer = null, longPressFired = false, downX = 0, downY = 0, moved = false;
     var lastTapTime = 0;
     var DOUBLE_TAP_MS = 350;
@@ -3228,10 +3328,16 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         midiLearnPickKnob(id);
         return;
       }
-      dragging = true; startY = e.clientY; startVal = values[id];
-      knob.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      knob.focus(); // so wheel-scroll right after a click/tap fine-tunes this knob
+      var isTouch = e.pointerType === "touch";
+      if (isTouch){
+        dragging = false; startY = e.clientY; startVal = values[id];
+        gate.start(e); // grabs the knob only after a brief hold; a scroll swipe never reaches it
+      } else {
+        dragging = true; startY = e.clientY; startVal = values[id];
+        knob.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        knob.focus(); // keyboard arrows right after a click
+      }
 
       downX = e.clientX; downY = e.clientY;
       moved = false; longPressFired = false;
@@ -3249,6 +3355,11 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         moved = true;
         clearLongPress();
       }
+      if (e.pointerType === "touch"){
+        var st = gate.track(e);
+        if (st === "scroll"){ dragging = false; clearLongPress(); return; }
+        if (st !== "drag") return;
+      }
       if (dragging) move(e.clientY);
     });
     // Double-tap detection is done by hand rather than relying on the
@@ -3260,6 +3371,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     // of the previous one counts as a double-tap. Works for mouse too.
     knob.addEventListener("pointerup", function(){
       dragging = false;
+      gate.stop();
       clearLongPress();
       if (!moved && !longPressFired){
         var now = Date.now();
@@ -3271,7 +3383,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         }
       }
     });
-    knob.addEventListener("pointercancel", function(){ dragging = false; clearLongPress(); });
+    knob.addEventListener("pointercancel", function(){ dragging = false; gate.stop(); clearLongPress(); });
     // focus() on pointerdown above exists only so a wheel-scroll RIGHT
     // AFTER clicking/tapping can fine-tune this knob without a second
     // click. It was never meant to keep this knob listening to the wheel
@@ -3288,7 +3400,9 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     // native dblclick as a harmless fallback (fires for real mouse double-clicks)
     knob.addEventListener("dblclick", function(){ showKnobInfo(id, knob); });
     knob.addEventListener("wheel", function(e){
-      if (document.activeElement !== knob) return; // don't hijack page scroll unless this knob is focused
+      // Scrolling the page with the pointer resting over a knob must never turn it, so the wheel
+      // only fine-tunes a knob when Option/Alt is held (arrow keys and dragging still work as before).
+      if (!e.altKey || document.activeElement !== knob) return;
       e.preventDefault();
       if (isKnobLocked(id)){ openTierGate("knob:" + id); return; }
       setKnob(id, values[id] + (e.deltaY < 0 ? 2 : -2));
@@ -8817,12 +8931,18 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     var longPressTimer=null;
     var RANGE_PX=140, LP_MS=450, LP_TOL=6;
     function clearLP(){ if (longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; } }
+    var tgate = gemTouchGate(knob, function(cy){ dragging=true; startY=cy; startVal=Math.round((track.level==null?1:track.level)*100); });
     knob.addEventListener("pointerdown", function(e){
-      dragging=true; startY=e.clientY; startVal=Math.round((track.level==null?1:track.level)*100);
+      startY=e.clientY; startVal=Math.round((track.level==null?1:track.level)*100);
       downY=e.clientY; moved=false;
-      knob.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      knob.focus(); // so wheel-scroll right after a click/tap fine-tunes this knob
+      if (e.pointerType === "touch"){
+        dragging=false; tgate.start(e); // touch grabs only after a brief hold, so scrolling the page never turns it
+      } else {
+        dragging=true;
+        knob.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        knob.focus();
+      }
       clearLP();
       longPressTimer=setTimeout(function(){
         longPressTimer=null; dragging=false;
@@ -8831,12 +8951,17 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     });
     knob.addEventListener("pointermove", function(e){
       if (Math.abs(e.clientY-downY) > LP_TOL){ moved=true; clearLP(); }
+      if (e.pointerType === "touch"){
+        var tst = tgate.track(e);
+        if (tst === "scroll"){ dragging=false; return; }
+        if (tst !== "drag") return;
+      }
       if (dragging){
         var delta = startY - e.clientY;
         setVal(startVal + (delta/RANGE_PX)*100);
       }
     });
-    function endDrag(){ dragging=false; clearLP(); }
+    function endDrag(){ dragging=false; tgate.stop(); clearLP(); }
     knob.addEventListener("pointerup", endDrag);
     knob.addEventListener("pointercancel", endDrag);
     // Same fix as the main effect knobs above -- see that comment.
@@ -8844,7 +8969,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
       if (!dragging && document.activeElement === knob) knob.blur();
     });
     knob.addEventListener("wheel", function(e){
-      if (document.activeElement !== knob) return; // don't hijack page scroll unless this knob is focused
+      if (!e.altKey || document.activeElement !== knob) return; // page scrolling never turns a knob; Option+wheel fine-tunes
       e.preventDefault();
       setVal(Math.round((track.level==null?1:track.level)*100) + (e.deltaY < 0 ? 2 : -2));
     }, {passive:false});
@@ -12466,6 +12591,223 @@ reader.readAsText(file);
     document.getElementById("clip-redo").addEventListener("click", function(){ show("setup"); refreshLenLocks(); });
     document.getElementById("clip-cancel").addEventListener("click", function(){ clipAbort = true; show("setup"); });
     window.gemstarOpenShareClip = openModal;
+  })();
+
+  /* ---------- Record Demo: capture the live mix while a knob is flipped ON / OFF ----------
+     For demo videos of the M5tar and Jewels knobs (or the whole chain). Plays the mix out loud from the
+     playhead and records exactly what comes out of the final output stage -- so the ON / OFF difference
+     is audible in the file. The effect starts OFF, then flips by hand (big button) or automatically
+     every few seconds. Everything is restored afterwards. Made in the browser; nothing is uploaded. */
+  (function(){
+    var btnOpen = document.getElementById("btn-demo-rec");
+    var overlay = document.getElementById("demo-overlay");
+    if (!btnOpen || !overlay) return;
+    var stepSetup = document.getElementById("demo-step-setup");
+    var stepRec = document.getElementById("demo-step-rec");
+    var stepDone = document.getElementById("demo-step-done");
+    var msgEl = document.getElementById("demo-msg");
+    var timeEl = document.getElementById("demo-time");
+    var flipsEl = document.getElementById("demo-flips");
+    var flipBtn = document.getElementById("demo-flip");
+    var audioEl = document.getElementById("demo-audio");
+    var doneMsg = document.getElementById("demo-done-msg");
+    var autoEl = document.getElementById("demo-auto");
+    var targetBtns = overlay.querySelectorAll("#demo-targets .clip-len");
+    var secBtns = overlay.querySelectorAll("#demo-secs .clip-len");
+
+    var target = "m5tar", autoSec = 4;
+    var recBusy = false, recStopReq = false;
+    var wavBlob = null, wavUrl = null, mp3Blob = null, outL = null, outR = null, outSr = 48000, baseName = "gemstar-knob-demo";
+
+    function show(step){
+      stepSetup.hidden = step !== "setup";
+      stepRec.hidden = step !== "rec";
+      stepDone.hidden = step !== "done";
+      overlay.classList.toggle("rec", step === "rec");
+    }
+    function openModal(){
+      overlay.classList.add("show");
+      if (!recBusy) show(wavBlob ? "done" : "setup");
+    }
+    function closeModal(){
+      if (recBusy){ recStopReq = true; return; } // closing mid-recording just stops & saves it
+      overlay.classList.remove("show");
+      try { audioEl.pause(); } catch(e){}
+    }
+    function mark(btns, attr, val){
+      btns.forEach(function(b){ b.classList.toggle("on", b.getAttribute(attr) === String(val)); });
+    }
+    targetBtns.forEach(function(b){ b.addEventListener("click", function(){ target = b.getAttribute("data-t"); mark(targetBtns, "data-t", target); }); });
+    secBtns.forEach(function(b){ b.addEventListener("click", function(){ autoSec = parseInt(b.getAttribute("data-sec"), 10) || 4; mark(secBtns, "data-sec", autoSec); }); });
+    btnOpen.addEventListener("click", openModal);
+    document.getElementById("demo-close").addEventListener("click", closeModal);
+    overlay.addEventListener("click", function(e){ if (e.target === overlay && !recBusy) closeModal(); });
+
+    function targetIds(){ return target === "m5tar" ? ["m5tar"] : target === "jewels" ? ["jewels"] : target === "both" ? ["m5tar","jewels"] : []; }
+    function fmt(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t/60) + ":" + (t%60 < 10 ? "0" : "") + (t%60); }
+    function setBypassState(v){
+      bypassed = !!v;
+      try { ensureContext(); applyBypassGains(); updateAbButton(); } catch(e){}
+      var t = document.getElementById("bypass-toggle");
+      if (t){ t.classList.toggle("on", bypassed); t.setAttribute("aria-checked", String(bypassed)); }
+    }
+
+    function startRec(){
+      if (recBusy) return;
+      msgEl.textContent = "";
+      if (!audioBuffer && !beatBuffer){ msgEl.textContent = "Load a beat or record a vocal first, then record your demo."; return; }
+      var total = currentTotalDuration();
+      if (total < 2){ msgEl.textContent = "That track is too short."; return; }
+      var ids = targetIds();
+      for (var li = 0; li < ids.length; li++){
+        if (isKnobLocked(ids[li])){ openTierGate("knob:" + ids[li]); msgEl.textContent = "That knob is locked on your plan."; return; }
+      }
+      try { ensureContext(); } catch(e){ msgEl.textContent = "Couldn't start audio. Tap Play once, then try again."; return; }
+
+      recBusy = true; recStopReq = false;
+      var savedCursor = tlCursor, savedRegion = tlRegion, savedLoop = tlLoop, savedBypass = bypassed;
+      var onVals = {}, savedVals = {};
+      ids.forEach(function(id){ savedVals[id] = values[id]; onVals[id] = values[id] > 0 ? values[id] : 70; });
+      var effectOn = false, flips = 0, tap = null, silent = null, isWorklet = false;
+      var chunksL = [], chunksR = [], t0 = 0, autoTimer = 0, clock = 0, started = false, waitTimer = 0, guard = 0;
+
+      function applyState(){
+        if (target === "all") setBypassState(!effectOn);
+        else ids.forEach(function(id){ setKnob(id, effectOn ? onVals[id] : 0); });
+        flipBtn.classList.toggle("on", effectOn);
+        flipBtn.textContent = effectOn ? "EFFECT ON — tap to turn OFF" : "EFFECT OFF — tap to turn ON";
+      }
+      function flip(){
+        effectOn = !effectOn; flips++;
+        flipsEl.textContent = flips + (flips === 1 ? " flip" : " flips");
+        applyState();
+      }
+      function finish(failText){
+        if (!recBusy) return;
+        clearInterval(clock); clearInterval(autoTimer); clearInterval(waitTimer); clearTimeout(guard);
+        flipBtn.onclick = null; document.getElementById("demo-stop").onclick = null;
+        try { if (tap){ chain.safetyClip.disconnect(tap); tap.disconnect(); } } catch(e){}
+        try { if (silent){ silent.disconnect(); } } catch(e){}
+        try { if (tap && isWorklet){ tap.port.onmessage = null; } else if (tap){ tap.onaudioprocess = null; } } catch(e){}
+        try { stopPlayback(); } catch(e){}
+        tlCursor = savedCursor; tlRegion = savedRegion; tlLoop = savedLoop;
+        try { renderTimeline(); } catch(e){}
+        ids.forEach(function(id){ setKnob(id, savedVals[id]); });
+        if (bypassed !== savedBypass) setBypassState(savedBypass);
+        recBusy = false;
+
+        var n = 0, i;
+        for (i = 0; i < chunksL.length; i++) n += chunksL[i].length;
+        if (failText || n < 4800){
+          show("setup"); msgEl.textContent = failText || "Nothing was recorded. Make sure your mix plays, then try again.";
+          return;
+        }
+        outL = new Float32Array(n); outR = new Float32Array(n);
+        var off = 0;
+        for (i = 0; i < chunksL.length; i++){ outL.set(chunksL[i], off); outR.set(chunksR[i], off); off += chunksL[i].length; }
+        // 8 ms fade at the very start/end so the file never begins or ends with a click
+        var fd = Math.min(Math.floor(ctx.sampleRate * 0.008), Math.floor(n / 4));
+        for (i = 0; i < fd; i++){ var g = i / fd; outL[i] *= g; outR[i] *= g; outL[n-1-i] *= g; outR[n-1-i] *= g; }
+        outSr = ctx.sampleRate;
+        wavBlob = encodeWavStereo24(outL, outR, outSr); mp3Blob = null;
+        if (wavUrl){ try { URL.revokeObjectURL(wavUrl); } catch(e){} }
+        wavUrl = URL.createObjectURL(wavBlob);
+        audioEl.src = wavUrl;
+        var nm = document.getElementById("export-name");
+        var base = ((nm && nm.value) ? nm.value : "gemstar").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "gemstar";
+        baseName = base + "-" + (target === "all" ? "all-knobs" : target === "both" ? "m5tar-jewels" : target) + "-demo";
+        doneMsg.textContent = flips + (flips === 1 ? " flip" : " flips") + " recorded · " + fmt(n / outSr) + " long.";
+        show("done");
+      }
+
+      show("rec"); flipsEl.textContent = "0 flips"; timeEl.textContent = "0:00";
+      effectOn = false; applyState();
+      tlRegion = null; tlLoop = false;
+      if (tlCursor < 0 || tlCursor > total - 3) tlCursor = 0;
+      if (isPlaying) stopPlayback();
+      flipBtn.onclick = flip;
+      document.getElementById("demo-stop").onclick = function(){ recStopReq = true; };
+
+      loadAnalysisWorklet(ctx).then(function(node){
+        if (!recBusy) return;
+        if (!node){
+          if (typeof ctx.createScriptProcessor !== "function"){ finish("This browser can't record the demo audio."); return; }
+          node = ctx.createScriptProcessor(4096, 2, 2);
+        }
+        tap = node; isWorklet = !!node.port;
+        silent = ctx.createGain(); silent.gain.value = 0;
+        if (isWorklet){
+          tap.port.onmessage = function(e){ if (started){ chunksL.push(e.data.l); chunksR.push(e.data.r); } };
+        } else {
+          tap.onaudioprocess = function(e){
+            if (!started) return;
+            var inB = e.inputBuffer, a = inB.getChannelData(0), b = inB.numberOfChannels > 1 ? inB.getChannelData(1) : a;
+            chunksL.push(a.slice()); chunksR.push(b.slice());
+          };
+        }
+        try { chain.safetyClip.connect(tap); tap.connect(silent); silent.connect(ctx.destination); }
+        catch(err){ finish("Couldn't start recording: " + (err && err.message || err)); return; }
+        startPlayback();
+        var waited = 0;
+        waitTimer = setInterval(function(){
+          waited += 20;
+          if (!recBusy){ clearInterval(waitTimer); return; }
+          if (recStopReq){ finish(); return; }
+          if (!isPlaying || !ctx || !chain){
+            if (waited > 4000) finish("Couldn't start playback. Tap Play once, then try again.");
+            return;
+          }
+          if (ctx.currentTime < playStartCtxTime - 0.03) return;
+          clearInterval(waitTimer);
+          started = true; t0 = ctx.currentTime;
+          clock = setInterval(function(){
+            if (recStopReq || !isPlaying){ finish(); return; }
+            timeEl.textContent = fmt(ctx.currentTime - t0);
+          }, 200);
+          if (autoEl.checked) autoTimer = setInterval(flip, autoSec * 1000);
+          guard = setTimeout(function(){ recStopReq = true; }, (total + 10) * 1000);
+        }, 20);
+      });
+    }
+
+    document.getElementById("demo-start").addEventListener("click", startRec);
+    function download(blob, name){
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    }
+    document.getElementById("demo-save-wav").addEventListener("click", function(){
+      if (!wavBlob) return; download(wavBlob, baseName + ".wav"); doneMsg.textContent = "Saved the WAV to your device.";
+    });
+    document.getElementById("demo-save-mp3").addEventListener("click", function(){
+      if (!outL) return;
+      if (typeof lamejs === "undefined"){ doneMsg.textContent = "MP3 isn't available right now. Use Save WAV."; return; }
+      doneMsg.textContent = "Making the MP3...";
+      setTimeout(function(){
+        try {
+          if (!mp3Blob) mp3Blob = encodeMp3(outL, outR, outSr);
+          download(mp3Blob, baseName + ".mp3"); doneMsg.textContent = "Saved the MP3 to your device.";
+        } catch(e){ doneMsg.textContent = "Couldn't make the MP3. Use Save WAV."; }
+      }, 30);
+    });
+    document.getElementById("demo-share").addEventListener("click", function(){
+      if (!wavBlob) return;
+      try {
+        var f = new File([wavBlob], baseName + ".wav", {type: "audio/wav"});
+        if (navigator.canShare && navigator.canShare({files:[f]})){
+          navigator.share({files:[f], title: "Gemstar knob demo"}).catch(function(err){
+            if (err && err.name === "AbortError") return;
+            doneMsg.textContent = "Couldn't open the share menu. Use Save WAV instead.";
+          });
+          return;
+        }
+      } catch(e){}
+      download(wavBlob, baseName + ".wav"); doneMsg.textContent = "Saved the WAV to your device.";
+    });
+    document.getElementById("demo-redo").addEventListener("click", function(){
+      try { audioEl.pause(); } catch(e){}
+      show("setup");
+    });
   })();
 
   btnExport.addEventListener("click", function(){
