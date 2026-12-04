@@ -1395,6 +1395,25 @@
   .clip-msg{font-size:0.78rem; color:var(--ok); margin:12px 0 0; min-height:1.2em; line-height:1.45;}
   .clip-msg.err{color:var(--danger);}
 
+  /* Voice commands */
+  .voice-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:6px 0 14px;}
+  .voice-row[hidden]{display:none;}
+  .voice-btn{
+    display:inline-flex; align-items:center; gap:8px; padding:10px 18px; min-height:44px; border-radius:999px;
+    border:1px solid var(--line-strong); background:rgba(0,245,255,0.06); color:var(--cyan);
+    font-family:var(--font-display); font-weight:600; font-size:0.9rem; cursor:pointer;
+  }
+  .voice-btn.locked, .voice-hf.locked{opacity:.65;}
+  .voice-btn.locked::after, .voice-hf.locked::after{content:"\1F512"; font-size:0.8em; margin-left:6px;}
+  .voice-btn.listening{border-color:var(--gem); color:#fff; background:rgba(255,46,136,0.2); animation:voice-pulse 1.1s ease-in-out infinite;}
+  @keyframes voice-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,46,136,0.45);} 50%{box-shadow:0 0 0 8px rgba(255,46,136,0);}}
+  .voice-hf{padding:9px 14px; min-height:44px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-muted); font-size:0.8rem; cursor:pointer;}
+  .voice-hf[aria-pressed="true"]{border-color:var(--ok); color:var(--ok); background:rgba(60,242,160,0.08);}
+  .voice-status{font-size:0.86rem; color:var(--ink-muted); min-height:1.2em; line-height:1.4; flex:1 1 180px;}
+  .voice-status.live{color:var(--ink);} .voice-status.ok{color:var(--ok);} .voice-status.warn{color:var(--danger);}
+  .voice-undo{padding:8px 14px; min-height:36px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink); font-size:0.8rem; cursor:pointer;}
+  .voice-hint{flex-basis:100%; margin:0; font-size:0.74rem; color:var(--ink-dim); line-height:1.5;}
+
   .gate-card{
     max-width:360px; width:100%; background:var(--bg-panel); border:1px solid var(--line-strong);
     border-radius:14px; padding:26px 22px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.5);
@@ -2095,6 +2114,16 @@
       <p class="vocal-cap-note" data-i18n="perTrackNote">Every vocal gets its own full effects chain. Pick a track, then dial in its knobs.</p>
     </div>
     <p class="knob-howto" data-i18n-html="knobHowto">Gently press and hold a knob, then slide up to increase the effect or slide down to decrease it.<br>Hover over a knob on computer, or double-tap it on mobile, to see its description.</p>
+    <div class="voice-row" id="voice-row" hidden>
+      <button type="button" class="voice-btn" id="voice-btn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span id="voice-btn-label" data-i18n="voiceBtn">Voice</span>
+      </button>
+      <button type="button" class="voice-hf" id="voice-hf" aria-pressed="false">Hands-free: off</button>
+      <span class="voice-status" id="voice-status" role="status" aria-live="polite"></span>
+      <button type="button" class="voice-undo" id="voice-undo" hidden data-i18n="voiceUndoBtn">Undo</button>
+      <p class="voice-hint" data-i18n="voiceHint">Tap once and talk &mdash; it stops by itself when you stop. Try &ldquo;more Jewels&rdquo;, &ldquo;set M5tar to 70&rdquo;, &ldquo;bass off&rdquo;, &ldquo;play&rdquo; or &ldquo;undo&rdquo;. Headphones help it hear only you. <strong>Hands-free (beta):</strong> turn it on and say &ldquo;Hey Gemstar, more Jewels&rdquo; &mdash; no tapping.</p>
+    </div>
     <div class="knob-grid" id="knob-grid"><!-- knobs injected by JS --></div>
     <div class="tune-key-row" id="tune-key-row">
       <span class="status-label" data-i18n="tuneKeyLabel">Auto-Tune Key</span>
@@ -2574,6 +2603,13 @@ calibrateSyncTapBtn:"TAP",
       uploadCapReached:"Your {plan} plan allows {max} vocal track(s) at once, so the first {max} were loaded. Upgrade to load more.",
       editingLabel:"Editing FX for", perTrackNote:"Every vocal gets its own full effects chain. Pick a track, then dial in its knobs.",
       knobHowto:"Gently press and hold a knob, then slide up to increase the effect or slide down to decrease it.<br>Hover over a knob on computer, or double-tap it on mobile, to see its description.",
+      voiceBtn:"Voice", voiceListeningBtn:"Listening…", voiceUndoBtn:"Undo",
+      voiceHint:"Tap once and talk — it stops by itself when you stop. Try “more Jewels”, “set M5tar to 70”, “bass off”, “play” or “undo”. Headphones help it hear only you. Hands-free (beta): turn it on and say “Hey Gemstar, more Jewels” — no tapping.",
+      voiceHfOff:"Hands-free: off", voiceHfOn:"Hands-free: on", voiceHfListening:"Hands-free on — say “Hey Gemstar, more Jewels”", voiceHfYes:"Yes? Say a command…", voiceHfPaused:"Hands-free paused while you record",
+      voiceListening:"Listening… say a command", voiceNone:"Didn't hear anything. Tap and try again.", voiceUnknown:"Didn't catch a command in", voiceTry:"Try “more Jewels” or “set M5tar to 70”.",
+      voiceLocked:"is locked on your plan", voiceBusyRec:"Finish your recording first, then use voice.", voiceDenied:"Allow the microphone and speech recognition for this site, then tap again.",
+      voiceNetwork:"Voice needs an internet connection.", voiceNoMic:"No microphone found.", voiceNoSupport:"Voice isn't available in this browser.", voiceUndone:"Undone", voiceNothingToUndo:"Nothing to undo.",
+      voiceTop:"From the top", voiceNoTrack:"Load a beat or vocal first.", voiceResetAll:"Everything reset", voiceSayUndo:"say “undo” to bring it back",
       editFxBtn:"🎛 FX",
       panLabel:"Pan", panHint:"Drag left/right to place this vocal in the stereo field. Double-click to center.",
       muteBtn:"M", soloBtn:"S", muteAria:"Mute", soloAria:"Solo",
@@ -2836,6 +2872,13 @@ calibrateSyncTapBtn:"TOCAR",
       uploadCapReached:"Tu plan {plan} permite {max} pista(s) vocal(es) a la vez, así que cargamos las primeras {max}. Mejora tu plan para cargar más.",
       editingLabel:"Editando FX de", perTrackNote:"Cada voz tiene su propia cadena de efectos completa. Elige una pista y ajusta sus perillas.",
       knobHowto:"Presiona suavemente y mantén una perilla, luego desliza hacia arriba para aumentar el efecto o hacia abajo para disminuirlo. Toca dos veces una perilla para ver su descripción (o pasa el cursor sobre ella en computadora).",
+      voiceBtn:"Voz", voiceListeningBtn:"Escuchando…", voiceUndoBtn:"Deshacer",
+      voiceHint:"Toca una vez y habla — se detiene solo cuando terminas. Prueba “más Jewels”, “pon M5tar en 70”, “bajo apagado”, “reproducir” o “deshacer”. Con audífonos te escucha solo a ti. Manos libres (beta): actívalo y di “Hey Gemstar, más Jewels”, sin tocar nada.",
+      voiceHfOff:"Manos libres: apagado", voiceHfOn:"Manos libres: activado", voiceHfListening:"Manos libres activado — di “Hey Gemstar, más Jewels”", voiceHfYes:"¿Sí? Di un comando…", voiceHfPaused:"Manos libres en pausa mientras grabas",
+      voiceListening:"Escuchando… di un comando", voiceNone:"No escuché nada. Toca e inténtalo de nuevo.", voiceUnknown:"No entendí un comando en", voiceTry:"Prueba “más Jewels” o “pon M5tar en 70”.",
+      voiceLocked:"está bloqueada en tu plan", voiceBusyRec:"Termina tu grabación primero y luego usa la voz.", voiceDenied:"Permite el micrófono y el reconocimiento de voz para este sitio y toca de nuevo.",
+      voiceNetwork:"La voz necesita conexión a internet.", voiceNoMic:"No se encontró micrófono.", voiceNoSupport:"La voz no está disponible en este navegador.", voiceUndone:"Deshecho", voiceNothingToUndo:"Nada que deshacer.",
+      voiceTop:"Desde el principio", voiceNoTrack:"Carga una base o una voz primero.", voiceResetAll:"Todo restablecido", voiceSayUndo:"di “deshacer” para recuperarlo",
       editFxBtn:"🎛 FX",
       panLabel:"Pan", panHint:"Arrastra a la izquierda o derecha para ubicar esta voz en el estéreo. Doble clic para centrar.",
       muteBtn:"M", soloBtn:"S", muteAria:"Silenciar", soloAria:"Solo",
@@ -12528,6 +12571,359 @@ reader.readAsText(file);
     window.gemstarOpenShareClip = openModal;
   })();
 
+  /* ---------- Voice commands: tap the mic once, say what you want, it stops by itself ----------
+     Uses the browser's own speech recognition (Chrome and Safari), which ends the moment you stop talking.
+     What it hears is turned into the same knob / transport actions the buttons already do -- by a small
+     fixed grammar that runs right on the phone (instant, free, nothing uploaded by Gemstar):
+       "more Jewels", "a little less bass", "set M5tar to 70", "Jewels off", "play", "pause",
+       "from the top", "before" / "after", "undo", "reset everything", and chains like "more Jewels and less bass".
+     Spanish works too. Locked knobs stay locked (it opens the plan screen), nothing is accepted while a
+     take is being recorded, and every change can be undone. */
+  (function(){
+    var row = document.getElementById("voice-row");
+    var btn = document.getElementById("voice-btn");
+    var statusEl = document.getElementById("voice-status");
+    var undoBtn = document.getElementById("voice-undo");
+    if (!row || !btn) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var inNative = false;
+    try { inNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch(e){}
+
+    /* ---- numbers spoken as words ("seventy five", "sesenta y cinco") -> digits ---- */
+    var UNITS = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,
+      cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,
+      veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+    var TENS = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+    function wordsToDigits(tokens){
+      var out = [], i = 0;
+      while (i < tokens.length){
+        var w = tokens[i], n = null, used = 1;
+        if (w === "hundred" || w === "cien" || w === "ciento"){ n = 100; }
+        else if (w === "one" && tokens[i+1] === "hundred"){ n = 100; used = 2; }
+        else if (TENS[w] != null){
+          n = TENS[w];
+          var nx = tokens[i+1], nx2 = tokens[i+2];
+          if (nx === "y" && UNITS[nx2] != null && UNITS[nx2] < 10){ n += UNITS[nx2]; used = 3; }
+          else if (UNITS[nx] != null && UNITS[nx] > 0 && UNITS[nx] < 10 && /^[a-z]+$/.test(w) && w.slice(-1) === "y" && !/^(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)$/.test(w)){ n += UNITS[nx]; used = 2; }
+        }
+        else if (UNITS[w] != null){ n = UNITS[w]; }
+        if (n === null) out.push(w); else { out.push(String(n)); }
+        i += used;
+      }
+      return out;
+    }
+    function norm(t){
+      t = String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      t = t.replace(/%/g, " percent ").replace(/[^a-z0-9\s]/g, " ").replace(/\bpercent\b|\bporciento\b|\bpor ciento\b/g, " ");
+      t = t.replace(/\bm\s*(5|five|cinco)\s*(tar|star|estar)\b/g, "m5tar").replace(/\b(em|m)\s*star\b/g, "m5tar").replace(/\bm5\s*(tar|star)\b/g, "m5tar");
+      var toks = t.split(/\s+/).filter(Boolean);
+      return wordsToDigits(toks).join(" ");
+    }
+
+    /* ---- what each knob is called (English + Spanish), longest/most specific first ---- */
+    var KNOB_WORDS = [
+      ["hipass",   /\b(hi pass|high pass|highpass|hipass|low cut|pasa altos|pasaaltos)\b/],
+      ["lowpass",  /\b(low pass|lowpass|high cut|pasa bajos|pasabajos)\b/],
+      ["m5tar",    /\b(m5tar|mstar)\b/],
+      ["jewels",   /\b(jewels?|jules|julz|joules?|juels)\b/],
+      ["humanize", /\b(humani[sz]e|humani[sz]ar|human)\b/],
+      ["tune",     /\b(auto ?tune|tuning|tune|speed|pitch|afinacion|afinar|velocidad)\b/],
+      ["punch",    /\b(punch|pegada)\b/],
+      ["bass",     /\b(bass|bajos?)\b/],
+      ["highs",    /\b(highs?|high end|treble|air|agudos?)\b/],
+      ["smooth",   /\b(smooth|smoothing|smoothness|suave|suavizar)\b/],
+      ["space",    /\b(space|reverb|room|espacio|reverberacion)\b/],
+      ["wide",     /\b(wide|width|stereo|amplio|ancho)\b/],
+      ["radio",    /\b(radio)\b/],
+      ["delay",    /\b(delay|echo|retardo|eco)\b/],
+      ["voice",    /\b(voice|vocal|vocals|voz)\b/]
+    ];
+    var RE_UP = /\b(up|more|increase|raise|higher|boost|add|bump|sube|subir|mas|aumenta|aumentar|incrementa|incrementar)\b/;
+    var RE_DOWN = /\b(down|less|decrease|lower|reduce|cut|drop|back off|baja|bajar|menos|disminuye|disminuir|reduce|quita)\b/;
+    var RE_OFF = /\b(off|zero|none|apaga|apagar|apagado|cero|sin)\b/;
+    var RE_MAX = /\b(max|maximum|full|all the way|maximo|todo)\b/;
+    var RE_HALF = /\b(half|middle|medium|mitad|medio)\b/;
+    var RE_RESETK = /\b(reset|default|restablece|restablecer|reinicia)\b/;
+    var RE_LITTLE = /\b(little|bit|slightly|touch|tad|poco|poquito|ligeramente)\b/;
+    var RE_LOT = /\b(lot|much|way|ton|bastante|mucho)\b/;
+
+    function findKnob(clause){
+      var rest = clause;
+      for (var i = 0; i < KNOB_WORDS.length; i++){
+        var m = KNOB_WORDS[i][1].exec(rest);
+        if (m){
+          // a knob named after a verb ("bajo"/"bass") is only a knob; blank the match so later knobs don't re-match it
+          return {id: KNOB_WORDS[i][0], rest: (rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()};
+        }
+      }
+      return null;
+    }
+
+    var ctxKnob = null, ctxAt = 0;
+    function parseClause(clause){
+      clause = clause.trim(); if (!clause) return null;
+      var k = findKnob(clause), rest = k ? k.rest : clause, id = k ? k.id : null;
+      if (!id && ctxKnob && Date.now() - ctxAt < 45000 && (RE_UP.test(rest) || RE_DOWN.test(rest) || RE_OFF.test(rest))) id = ctxKnob;
+      if (!id) return null;
+      var num = /\b(\d{1,3})\b/.exec(rest);
+      var op = null;
+      if (num){ op = {id:id, mode:"set", v: Math.max(0, Math.min(100, parseInt(num[1], 10)))}; }
+      else if (RE_RESETK.test(rest)){ op = {id:id, mode:"set", v: DEFAULT_VALUES[id]}; }
+      else if (RE_OFF.test(rest)){ op = {id:id, mode:"set", v:0}; }
+      else if (RE_MAX.test(rest)){ op = {id:id, mode:"set", v:100}; }
+      else if (RE_HALF.test(rest)){ op = {id:id, mode:"set", v:50}; }
+      else if (RE_UP.test(rest) || RE_DOWN.test(rest)){
+        var step = RE_LITTLE.test(rest) ? 5 : RE_LOT.test(rest) ? 25 : 10;
+        op = {id:id, mode:"nudge", d: RE_DOWN.test(rest) && !RE_UP.test(rest) ? -step : step};
+      }
+      return op;
+    }
+
+    // returns {kind, ops?} or null
+    function parse(text){
+      var t = norm(text);
+      if (!t) return null;
+      if (/\b(undo|go back|revert|deshacer|deshaz)\b/.test(t)) return {kind:"undo"};
+      if (/\b(reset (everything|all|it all)|clear (everything|all)|restablece(r)? todo|reinicia(r)? todo)\b/.test(t)) return {kind:"resetall"};
+      // transport / A-B phrases first, unless a real knob is named ("my vocal" alone doesn't count as the Voice knob)
+      var fk = findKnob(t);
+      if (!fk || fk.id === "voice"){
+        if (/\b(from the top|start over|restart|rewind|desde el principio|empezar de nuevo|reinicia la cancion)\b/.test(t)) return {kind:"top"};
+        if (/\b(pause|stop|pausa|pausar|detener|detente|para)\b/.test(t)) return {kind:"stop"};
+        if (/\b(play|resume|start|reproduce|reproducir|toca)\b/.test(t) && !/\bback\b/.test(t)) return {kind:"play"};
+        if (/\b(compare|toggle|a b|alternar|comparar)\b/.test(t)) return {kind:"ab", mode:"toggle"};
+        if (/\b(bypass|before|dry|raw|original|antes|sin efectos)\b/.test(t)) return {kind:"ab", mode:"before"};
+        if (/\b(after|processed|effects on|despues|con efectos)\b/.test(t)) return {kind:"ab", mode:"after"};
+      }
+      var ops = [], clauses = t.split(/\b(?:and|then|also|plus|y|luego|despues|ademas)\b/);
+      var savedCtx = ctxKnob, savedAt = ctxAt;
+      for (var i = 0; i < clauses.length; i++){
+        var op = parseClause(clauses[i]);
+        if (op){ ops.push(op); ctxKnob = op.id; ctxAt = Date.now(); }
+      }
+      if (!ops.length){ ctxKnob = savedCtx; ctxAt = savedAt; return null; }
+      return {kind:"knobs", ops:ops};
+    }
+    window.gemstarVoiceParse = parse; // used by tests
+
+    /* ---- doing it ---- */
+    var undoStack = [];
+    function T(key, fallback){ var s = STR[lang] && STR[lang][key]; return s || fallback || key; }
+    function say(msg, cls){
+      statusEl.textContent = msg;
+      statusEl.className = "voice-status" + (cls ? " " + cls : "");
+    }
+    function snapshot(){ var o = {}; KNOB_DEFS.forEach(function(d){ o[d.id] = values[d.id]; }); return o; }
+    function pushUndo(){ undoStack.push(snapshot()); if (undoStack.length > 20) undoStack.shift(); undoBtn.hidden = false; }
+    function setBypassState(v){
+      bypassed = !!v;
+      try { ensureContext(); applyBypassGains(); updateAbButton(); } catch(e){}
+      var t = document.getElementById("bypass-toggle");
+      if (t){ t.classList.toggle("on", bypassed); t.setAttribute("aria-checked", String(bypassed)); }
+    }
+    function label(id){ return (STR[lang].knobs && STR[lang].knobs[id]) || id; }
+    function undo(){
+      if (!undoStack.length){ say(T("voiceNothingToUndo", "Nothing to undo."), "warn"); undoBtn.hidden = true; return; }
+      var snap = undoStack.pop(), changed = [];
+      KNOB_DEFS.forEach(function(d){ if (values[d.id] !== snap[d.id] && !isKnobLocked(d.id)){ setKnob(d.id, snap[d.id]); changed.push(label(d.id) + " " + snap[d.id]); } });
+      if (!undoStack.length) undoBtn.hidden = true;
+      say(T("voiceUndone", "Undone") + (changed.length ? ": " + changed.join(", ") : "."), "ok");
+    }
+    function run(cmd, heard){
+      if (!cmd){ say(T("voiceUnknown", "Didn't catch a command in") + " “" + heard + "”. " + T("voiceTry", "Try “more Jewels” or “set M5tar to 70”."), "warn"); return false; }
+      if (cmd.kind === "undo"){ undo(); return true; }
+      if (cmd.kind === "play"){ if (!isPlaying) btnPlay.click(); say("▶ " + T("play", "Play").replace(/^▶\s*/, ""), "ok"); return true; }
+      if (cmd.kind === "stop"){ if (isPlaying) btnPlay.click(); say("⏸ " + T("pause", "Pause").replace(/^⏸\s*/, ""), "ok"); return true; }
+      if (cmd.kind === "top"){
+        if (currentTotalDuration() > 0){
+          tlCursor = (tlLoop && tlRegion) ? tlRegion.start : 0;
+          if (tlRegion && (tlCursor < tlRegion.start || tlCursor > tlRegion.end)){ tlRegion = null; tlLoop = false; }
+          if (isPlaying) restartPlaybackFromCursor(); else startPlayback();
+          say(T("voiceTop", "From the top"), "ok");
+        } else say(T("voiceNoTrack", "Load a beat or vocal first."), "warn");
+        return true;
+      }
+      if (cmd.kind === "ab"){
+        var want = cmd.mode === "toggle" ? !bypassed : cmd.mode === "before";
+        setBypassState(want);
+        say(want ? T("abBefore", "A/B: Before") : T("ab", "A/B: After"), "ok");
+        return true;
+      }
+      if (cmd.kind === "resetall"){
+        pushUndo();
+        KNOB_DEFS.forEach(function(d){ if (!isKnobLocked(d.id)) setKnob(d.id, DEFAULT_VALUES[d.id]); });
+        say(T("voiceResetAll", "Everything reset") + " · " + T("voiceSayUndo", "say “undo” to bring it back"), "ok");
+        return true;
+      }
+      // knobs
+      var before = snapshot(), msgs = [], lockedHit = null, any = false;
+      cmd.ops.forEach(function(op){
+        if (isKnobLocked(op.id)){ lockedHit = lockedHit || op.id; return; }
+        var cur = values[op.id];
+        var nv = op.mode === "set" ? op.v : Math.max(0, Math.min(100, cur + op.d));
+        if (nv === cur){ msgs.push(label(op.id) + " " + cur + "%"); any = true; return; }
+        setKnob(op.id, nv); any = true;
+        msgs.push(label(op.id) + " " + cur + " → " + nv + "%");
+      });
+      var changed = KNOB_DEFS.some(function(d){ return values[d.id] !== before[d.id]; });
+      if (changed){ undoStack.push(before); if (undoStack.length > 20) undoStack.shift(); undoBtn.hidden = false; }
+      if (lockedHit){
+        openTierGate("knob:" + lockedHit);
+        msgs.push(label(lockedHit) + " " + T("voiceLocked", "is locked on your plan"));
+      }
+      say(msgs.join(" · "), lockedHit && !changed ? "warn" : "ok");
+      return true;
+    }
+
+    /* ---- listening ---- */
+    var rec = null, listening = false, gotFinal = false, finalAlts = [], lastInterim = "", silenceTimer = 0, startTimer = 0, hardTimer = 0, handled = false;
+    function setListening(on){
+      listening = on;
+      btn.classList.toggle("listening", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var lab = document.getElementById("voice-btn-label");
+      if (lab) lab.textContent = on ? T("voiceListeningBtn", "Listening…") : T("voiceBtn", "Voice");
+    }
+    function clearTimers(){ clearTimeout(silenceTimer); clearTimeout(startTimer); clearTimeout(hardTimer); }
+    function handle(){
+      if (handled) return; handled = true;
+      var alts = finalAlts.length ? finalAlts : (lastInterim ? [lastInterim] : []);
+      if (!alts.length){ say(T("voiceNone", "Didn't hear anything. Tap and try again."), "warn"); return; }
+      var cmd = null, heard = alts[0];
+      for (var i = 0; i < alts.length && !cmd; i++){ cmd = parse(alts[i]); if (cmd) heard = alts[i]; }
+      run(cmd, heard);
+    }
+    function start(){
+      if (listening){ try { rec.stop(); } catch(e){} return; } // tap again = done talking
+      if (isMicRecording){ say(T("voiceBusyRec", "Finish your recording first, then use voice."), "warn"); return; }
+      try { rec = new SR(); } catch(e){ say(T("voiceNoSupport", "Voice isn't available in this browser."), "warn"); return; }
+      rec.lang = lang === "es" ? "es-US" : "en-US";
+      rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 3;
+      gotFinal = false; finalAlts = []; lastInterim = ""; handled = false;
+      rec.onstart = function(){
+        setListening(true); say(T("voiceListening", "Listening… say a command"), "live");
+        if (navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} }
+        startTimer = setTimeout(function(){ if (!lastInterim && !finalAlts.length){ try { rec.stop(); } catch(e){} } }, 7000);
+        hardTimer = setTimeout(function(){ try { rec.stop(); } catch(e){} }, 12000);
+      };
+      rec.onresult = function(e){
+        var interim = "";
+        for (var i = e.resultIndex; i < e.results.length; i++){
+          var r = e.results[i];
+          if (r.isFinal){
+            finalAlts = [];
+            for (var a = 0; a < r.length; a++) finalAlts.push(r[a].transcript);
+            gotFinal = true;
+          } else interim += r[0].transcript;
+        }
+        if (interim){ lastInterim = interim; say("“" + interim.trim() + "”", "live"); }
+        clearTimeout(silenceTimer);
+        // end as soon as the voice stops: right away on a final result, or ~1.3 s after the last words
+        silenceTimer = setTimeout(function(){ try { rec.stop(); } catch(e){} }, gotFinal ? 250 : 1300);
+      };
+      rec.onerror = function(e){
+        var code = e && e.error;
+        if (code === "not-allowed" || code === "service-not-allowed"){ handled = true; say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
+        else if (code === "no-speech"){ handled = true; say(T("voiceNone", "Didn't hear anything. Tap and try again."), "warn"); }
+        else if (code === "network"){ handled = true; say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); }
+        else if (code === "audio-capture"){ handled = true; say(T("voiceNoMic", "No microphone found."), "warn"); }
+      };
+      rec.onend = function(){
+        clearTimers(); setListening(false);
+        handle();
+      };
+      try { rec.start(); } catch(e){ setListening(false); say(T("voiceNoSupport", "Voice isn't available in this browser."), "warn"); }
+    }
+
+    if (!SR || inNative) return; // row stays hidden where the browser (or the app's web view) has no speech recognition
+    row.hidden = false;
+    // Voice commands are a Mix + Unlimited feature (the top two plans): Starter sees the button locked and tapping it opens the plan screen
+    function voiceLockedNow(){ return !isTierAtLeast("mix"); }
+    function refreshVoiceLock(){
+      var lk = voiceLockedNow();
+      btn.classList.toggle("locked", lk); hfBtn.classList.toggle("locked", lk);
+      if (lk && hfOn){ hfOn = false; hfStop(); hfLabel(); }
+    }
+    btn.addEventListener("click", function(){ if (voiceLockedNow()){ openTierGate("voice"); return; } hfPause(); start(); });
+    undoBtn.addEventListener("click", undo);
+
+    /* ---- Hands-free (beta): say "Hey Gemstar, <command>" with no tapping ----
+       Keeps the browser's speech recognition running while it is switched on, and only acts on speech that
+       starts with the wake phrase ("Hey Gemstar" / "OK Gemstar" / "Gemstar"). Say just "Hey Gemstar" and it
+       waits a few seconds for the command. It turns itself off while you record. It needs the tab open,
+       sends the audio through the browser's speech service while it is on, and works best with headphones
+       (a beat playing through speakers can confuse any voice listener). Off every time the page loads. */
+    var hfBtn = document.getElementById("voice-hf");
+    var hfOn = false, hfRec = null, hfArmedUntil = 0, hfRestart = 0, hfPaused = false, hfFails = 0, hfLastStart = 0;
+    var WAKE = /^(?:hey |hay |ok |okay |hi |yo )?(?:gem ?stars?|jam ?stars?|gym ?stars?|jen ?stars?|gemstar'?s)\b\s*(.*)$/;
+    function hfLabel(){ hfBtn.textContent = T(hfOn ? "voiceHfOn" : "voiceHfOff", hfOn ? "Hands-free: on" : "Hands-free: off"); hfBtn.setAttribute("aria-pressed", hfOn ? "true" : "false"); }
+    function hfStop(){
+      clearTimeout(hfRestart);
+      if (hfRec){ var r = hfRec; hfRec = null; r.onend = null; r.onresult = null; r.onerror = null; try { r.abort(); } catch(e){} }
+    }
+    function hfPause(){ if (hfOn && !hfPaused){ hfPaused = true; hfStop(); } }
+    function hfResumeSoon(){ if (hfOn && hfPaused){ hfPaused = false; hfRestart = setTimeout(function(){ hfStart(); }, 600); } }
+    function hfHandle(text){
+      var t = norm(text), m = WAKE.exec(t), armed = Date.now() < hfArmedUntil;
+      if (!m && !armed) return;
+      var rest = m ? m[1].trim() : t;
+      hfArmedUntil = 0;
+      if (!rest){ hfArmedUntil = Date.now() + 6000; say(T("voiceHfYes", "Yes? Say a command\u2026"), "live"); if (navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} } return; }
+      var cmd = parse(rest);
+      if (cmd){ run(cmd, text); if (navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} } }
+      else if (m){ run(null, text.trim()); }
+    }
+    function hfStart(announce){
+      if (!hfOn || hfRec || listening) return;
+      if (isMicRecording){ hfPaused = true; say(T("voiceHfPaused", "Hands-free paused while you record"), "warn"); return; }
+      var r;
+      try { r = new SR(); } catch(e){ return; }
+      hfRec = r;
+      r.lang = lang === "es" ? "es-US" : "en-US";
+      r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
+      r.onresult = function(e){
+        for (var i = e.resultIndex; i < e.results.length; i++){
+          if (!e.results[i].isFinal) continue;
+          var res = e.results[i], text = res[0].transcript;
+          for (var a = 0; a < res.length; a++){ if (WAKE.test(norm(res[a].transcript))){ text = res[a].transcript; break; } }
+          hfHandle(text);
+        }
+      };
+      r.onerror = function(e){
+        var code = e && e.error;
+        if (code === "not-allowed" || code === "service-not-allowed"){ hfOn = false; hfStop(); hfLabel(); say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
+        else if (code === "network"){ hfFails++; }
+      };
+      r.onend = function(){
+        if (hfRec !== r) return;
+        hfRec = null;
+        if (!hfOn || hfPaused) return;
+        // the browser ends a long session on its own every minute or so; just start it again (backing off if it keeps failing)
+        if (hfFails >= 4){ hfOn = false; hfLabel(); say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); return; }
+        var quick = Date.now() - hfLastStart < 1500; if (quick) hfFails++; else hfFails = 0;
+        hfRestart = setTimeout(function(){ hfStart(); }, quick ? 1200 : 250);
+      };
+      try { hfLastStart = Date.now(); r.start(); if (announce === true) say(T("voiceHfListening", "Hands-free on \u2014 say \u201CHey Gemstar, more Jewels\u201D"), "ok"); }
+      catch(e){ hfRec = null; hfRestart = setTimeout(function(){ hfStart(); }, 1500); }
+    }
+    hfBtn.addEventListener("click", function(){
+      if (voiceLockedNow()){ openTierGate("voice"); return; }
+      hfOn = !hfOn; hfFails = 0; hfPaused = false; hfLabel();
+      if (hfOn) hfStart(true); else { hfStop(); say("", ""); }
+    });
+    // the tap-to-talk button borrows the microphone, then hands-free picks back up; recording pauses hands-free
+    var origSetListening = setListening;
+    setListening = function(on){ origSetListening(on); if (!on) hfResumeSoon(); };
+    setInterval(function(){
+      if (!hfOn) return;
+      if (isMicRecording && !hfPaused){ hfPause(); say(T("voiceHfPaused", "Hands-free paused while you record"), "warn"); }
+      else if (!isMicRecording && hfPaused && !listening){ hfResumeSoon(); }
+    }, 700);
+    hfLabel();
+    refreshVoiceLock();
+    setInterval(refreshVoiceLock, 1000); // plan can change after sign-in / email verification
+  })();
+
   btnExport.addEventListener("click", function(){
     if (exporting || stemExporting) return;
     if (!window.gemstarHasAccess){
@@ -15001,6 +15397,7 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
       document.getElementById("controls-heading-main"),
       document.getElementById("track-edit-row"),
       document.querySelector(".knob-howto"),
+      document.getElementById("voice-row"),
       document.getElementById("knob-grid"),
       document.getElementById("tune-key-row")
     ].forEach(function(el){ if (el) controlsWrap.appendChild(el); });
@@ -15146,6 +15543,7 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
         device: { t:"Record Through Your Interface", d:"Choosing your audio interface (or any specific mic) as the recording input is part of the Mix and Unlimited plans. Enter the email you used to subscribe to unlock it. On Starter, Gemstar records from your computer's default input." },
         autoTrim: { t:"Unlock Clean Silence", d:"Clean Silence (auto-muting the dead air between your phrases) is part of the Mix and Unlimited plans. Enter the email you used to subscribe to unlock it." },
         aiMix: { t:"Unlock AI Mix", d:"AI Mix — one-tap level, pan and tone balancing across every track (and the beat) — is part of the Mix and Unlimited plans. Enter the email you used to subscribe to unlock it." },
+        voice: { t:"Unlock Voice Commands", d:"Voice commands — say \u201Cmore Jewels\u201D or \u201Cset M5tar to 70\u201D and Gemstar turns the knobs for you — are part of the Mix and Unlimited plans. Enter the email you used to subscribe to unlock them." },
         plan: { t:"Verify Your Plan", d:"Enter the email you used to subscribe so this browser reflects your actual plan." }
       },
       sendCode:"Send Code", verifyCode:"Verify Code",
@@ -15174,6 +15572,7 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
         device: { t:"Graba A Través De Tu Interfaz", d:"Elegir tu interfaz de audio (o cualquier micrófono específico) como entrada de grabación es parte de los planes Mix y Unlimited. Ingresa el correo con el que te suscribiste para desbloquearlo. En Starter, Gemstar graba desde la entrada predeterminada de tu computadora." },
         autoTrim: { t:"Desbloquea Clean Silence", d:"Clean Silence (silencia automáticamente los espacios muertos entre tus frases) es parte de los planes Mix y Unlimited. Ingresa el correo con el que te suscribiste para desbloquearlo." },
         aiMix: { t:"Desbloquea AI Mix", d:"AI Mix — balancea nivel, paneo y tono en cada pista (y el beat) con un solo toque — es parte de los planes Mix y Unlimited. Ingresa el correo con el que te suscribiste para desbloquearlo." },
+        voice: { t:"Desbloquea los Comandos de Voz", d:"Los comandos de voz — di \u201Cm\u00E1s Jewels\u201D o \u201Cpon M5tar en 70\u201D y Gemstar mueve las perillas por ti — son parte de los planes Mix y Unlimited. Ingresa el correo con el que te suscribiste para desbloquearlos." },
         plan: { t:"Verifica Tu Plan", d:"Ingresa el correo con el que te suscribiste para que este navegador refleje tu plan actual." }
       },
       sendCode:"Enviar Código", verifyCode:"Verificar Código",
