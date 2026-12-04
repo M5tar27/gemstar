@@ -1019,6 +1019,12 @@
   .mini-knob-wrap{
     display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;
   }
+  .knob-pct{
+    display:block; text-align:center; margin-top:6px; font-family:var(--font-display); font-weight:700;
+    font-size:0.78rem; letter-spacing:0.04em; font-variant-numeric:tabular-nums; color:var(--ink-dim);
+    pointer-events:none; user-select:none;
+  }
+  .knob-pct.on{ color:var(--knob-color, var(--ink)); }
   .mini-knob-readout{
     font-size:0.6rem; color:var(--ink-dim); font-variant-numeric:tabular-nums; letter-spacing:0.02em;
   }
@@ -3099,6 +3105,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
   var knobEls = {};
   var knobUnitEls = {};
   var knobMiniMeterEls = {};
+  var knobPctEls = {};
   var KNOB_MINI_METER_BANDS = 6;
 
   function buildKnobs(){
@@ -3165,7 +3172,14 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         miniMeter.appendChild(document.createElement("span"));
       }
 
+      // live percentage, so you can always see how far each knob is turned
+      var pct = document.createElement("span");
+      pct.className = "knob-pct";
+      pct.textContent = "0%";
+      knobPctEls[def.id] = pct;
+
       unit.appendChild(knob);
+      unit.appendChild(pct);
       unit.appendChild(miniMeter);
       unit.appendChild(label);
       row.appendChild(unit);
@@ -3208,7 +3222,9 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     pointer.style.transform = "rotate(" + angle + "deg)";
     knob.style.setProperty("--glow", (0.12 + (v/100)*0.75).toFixed(2));
     knob.setAttribute("aria-valuenow", String(v));
+    knob.setAttribute("aria-valuetext", v + "%");
     knob.setAttribute("aria-label", STR[lang].knobs[id]);
+    if (knobPctEls[id]){ knobPctEls[id].textContent = v + "%"; knobPctEls[id].classList.toggle("on", v > 0); }
     if (id === "jewels" && knob.parentElement){
       knob.parentElement.classList.toggle("sparkle", v >= 60);
     }
@@ -12647,6 +12663,41 @@ reader.readAsText(file);
     var RE_LITTLE = /\b(little|bit|slightly|touch|tad|poco|poquito|ligeramente)\b/;
     var RE_LOT = /\b(lot|much|way|ton|bastante|mucho)\b/;
 
+    /* Speech engines often write "M5tar" as "em five star", "mister", "five star", "M star"...
+       If no knob name matched exactly, look at each word (and pairs / triples of words glued together)
+       and pick the knob whose sound-alikes are within a typo or two. */
+    var FUZZY = {
+      m5tar: ["m5tar","mstar","emstar","amstar","mister","master","mfivestar","mfivetar","emfivestar","emfivetar","m5star","em5star","em5tar","mrstar","mfistar","mfaistar","mystar","5star","5tar","star"],
+      jewels: ["jewels","jewel","jewelz","juels","jules","joules","jewles","jools","julz","dewels","jewells"]
+    };
+    function editDist(a, b){
+      var m = a.length, n = b.length, d = [], i, j;
+      for (i = 0; i <= m; i++){ d[i] = [i]; }
+      for (j = 1; j <= n; j++){ d[0][j] = j; }
+      for (i = 1; i <= m; i++){ for (j = 1; j <= n; j++){
+        d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+      } }
+      return d[m][n];
+    }
+    function fuzzyKnob(clause){
+      var toks = clause.split(" ").filter(Boolean), best = null;
+      for (var i = 0; i < toks.length; i++){
+        for (var n = 1; n <= 3 && i + n <= toks.length; n++){
+          var joined = toks.slice(i, i + n).join("");
+          if (joined.length < 4 && joined !== "5tar") continue;
+          for (var id in FUZZY){
+            var list = FUZZY[id];
+            for (var k = 0; k < list.length; k++){
+              var tgt = list[k], dd = editDist(joined, tgt), lim = tgt.length <= 4 ? 0 : (tgt.length <= 6 ? 1 : 2);
+              if (dd <= lim && (!best || dd < best.dd || (dd === best.dd && n > best.n))) best = {id:id, dd:dd, n:n, from:i};
+            }
+          }
+        }
+      }
+      if (!best) return null;
+      var left = toks.slice(0, best.from).concat(toks.slice(best.from + best.n));
+      return {id: best.id, rest: left.join(" ")};
+    }
     function findKnob(clause){
       var rest = clause;
       for (var i = 0; i < KNOB_WORDS.length; i++){
@@ -12656,7 +12707,7 @@ reader.readAsText(file);
           return {id: KNOB_WORDS[i][0], rest: (rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()};
         }
       }
-      return null;
+      return fuzzyKnob(clause);
     }
 
     var ctxKnob = null, ctxAt = 0;
@@ -12775,6 +12826,15 @@ reader.readAsText(file);
       return true;
     }
 
+    // Chrome (newer versions) lets us hint which words to expect; harmless where it isn't supported
+    function biasPhrases(r){
+      try {
+        if (window.SpeechRecognitionPhrase && "phrases" in r){
+          r.phrases = ["M5tar","Jewels","Gemstar","hi-pass","low-pass","humanize","auto-tune"].map(function(p){ return new window.SpeechRecognitionPhrase(p, 5.0); });
+        }
+      } catch(e){}
+    }
+
     /* ---- listening ---- */
     var rec = null, listening = false, gotFinal = false, finalAlts = [], lastInterim = "", silenceTimer = 0, startTimer = 0, hardTimer = 0, handled = false;
     function setListening(on){
@@ -12798,7 +12858,8 @@ reader.readAsText(file);
       if (isMicRecording){ say(T("voiceBusyRec", "Finish your recording first, then use voice."), "warn"); return; }
       try { rec = new SR(); } catch(e){ say(T("voiceNoSupport", "Voice isn't available in this browser."), "warn"); return; }
       rec.lang = lang === "es" ? "es-US" : "en-US";
-      rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 3;
+      rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
+      biasPhrases(rec);
       gotFinal = false; finalAlts = []; lastInterim = ""; handled = false;
       rec.onstart = function(){
         setListening(true); say(T("voiceListening", "Listening… say a command"), "live");
@@ -12880,7 +12941,8 @@ reader.readAsText(file);
       try { r = new SR(); } catch(e){ return; }
       hfRec = r;
       r.lang = lang === "es" ? "es-US" : "en-US";
-      r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
+      r.continuous = true; r.interimResults = false; r.maxAlternatives = 5;
+      biasPhrases(r);
       r.onresult = function(e){
         for (var i = e.resultIndex; i < e.results.length; i++){
           if (!e.results[i].isFinal) continue;
