@@ -1069,10 +1069,12 @@
     transition:height .07s linear, opacity .07s linear;
   }
   .knob{
-    position:relative; width:clamp(52px,9vw,74px); aspect-ratio:1; touch-action:none; cursor:grab;
+    position:relative; width:clamp(52px,9vw,74px); aspect-ratio:1; touch-action:manipulation; cursor:grab;
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
     --glow:0.15; --knob-color:var(--cyan);
   }
   .knob:active{cursor:grabbing;}
+  .knob.gs-engaged{ outline:2px solid var(--knob-color); outline-offset:4px; border-radius:50%; }
   .knob.locked{ opacity:0.32; cursor:not-allowed; filter:grayscale(0.7) !important; }
   .knob.locked:active{ cursor:not-allowed; }
   .knob.locked::after{
@@ -3203,9 +3205,42 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     clearTimeout(knobInfoHideTimer);
   }
 
+  /* Touch "grab" gate. On a phone a finger that lands on a knob while you are just scrolling the
+     page used to turn the knob (the knob took over the touch immediately). Now a touch only grabs
+     a knob after a brief hold (GS_TOUCH_HOLD_MS) without moving; if the finger starts to move
+     before that, the knob lets go and the page scrolls normally. Once grabbed, the page is locked
+     (touchmove is cancelled) so sliding up/down only moves the knob. Mouse and pen are unchanged. */
+  var GS_TOUCH_HOLD_MS = 170, GS_TOUCH_SLOP = 8;
+  function gemTouchGate(knob, onEngage){
+    var t = {active:false, engaged:false, timer:0, x:0, y:0, cy:0};
+    knob.addEventListener("touchmove", function(e){ if (t.engaged && e.cancelable) e.preventDefault(); }, {passive:false});
+    t.start = function(e){
+      t.stop(); t.active = true; t.x = e.clientX; t.y = e.clientY; t.cy = e.clientY;
+      t.timer = setTimeout(function(){
+        if (!t.active) return;
+        t.engaged = true;
+        try { knob.setPointerCapture(e.pointerId); } catch(_){}
+        knob.classList.add("gs-engaged");
+        if (navigator.vibrate){ try { navigator.vibrate(10); } catch(_){} }
+        onEngage(t.cy);
+      }, GS_TOUCH_HOLD_MS);
+    };
+    // returns "drag" once grabbed, "wait" while still deciding, "scroll" if the finger moved first (knob lets go)
+    t.track = function(e){
+      t.cy = e.clientY;
+      if (t.engaged) return "drag";
+      if (!t.active) return "scroll";
+      if (Math.abs(e.clientX - t.x) > GS_TOUCH_SLOP || Math.abs(e.clientY - t.y) > GS_TOUCH_SLOP){ t.stop(); return "scroll"; }
+      return "wait";
+    };
+    t.stop = function(){ t.active = false; t.engaged = false; clearTimeout(t.timer); t.timer = 0; knob.classList.remove("gs-engaged"); };
+    return t;
+  }
+
   function wireKnobDrag(knob, id){
     var dragging = false, startY = 0, startVal = 0;
     var RANGE_PX = 160;
+    var gate = gemTouchGate(knob, function(cy){ dragging = true; startY = cy; startVal = values[id]; });
     var longPressTimer = null, longPressFired = false, downX = 0, downY = 0, moved = false;
     var lastTapTime = 0;
     var DOUBLE_TAP_MS = 350;
@@ -3228,10 +3263,16 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         midiLearnPickKnob(id);
         return;
       }
-      dragging = true; startY = e.clientY; startVal = values[id];
-      knob.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      knob.focus(); // so wheel-scroll right after a click/tap fine-tunes this knob
+      var isTouch = e.pointerType === "touch";
+      if (isTouch){
+        dragging = false; startY = e.clientY; startVal = values[id];
+        gate.start(e); // grabs the knob only after a brief hold; a scroll swipe never reaches it
+      } else {
+        dragging = true; startY = e.clientY; startVal = values[id];
+        knob.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        knob.focus(); // keyboard arrows right after a click
+      }
 
       downX = e.clientX; downY = e.clientY;
       moved = false; longPressFired = false;
@@ -3249,6 +3290,11 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         moved = true;
         clearLongPress();
       }
+      if (e.pointerType === "touch"){
+        var st = gate.track(e);
+        if (st === "scroll"){ dragging = false; clearLongPress(); return; }
+        if (st !== "drag") return;
+      }
       if (dragging) move(e.clientY);
     });
     // Double-tap detection is done by hand rather than relying on the
@@ -3260,6 +3306,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     // of the previous one counts as a double-tap. Works for mouse too.
     knob.addEventListener("pointerup", function(){
       dragging = false;
+      gate.stop();
       clearLongPress();
       if (!moved && !longPressFired){
         var now = Date.now();
@@ -3271,7 +3318,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
         }
       }
     });
-    knob.addEventListener("pointercancel", function(){ dragging = false; clearLongPress(); });
+    knob.addEventListener("pointercancel", function(){ dragging = false; gate.stop(); clearLongPress(); });
     // focus() on pointerdown above exists only so a wheel-scroll RIGHT
     // AFTER clicking/tapping can fine-tune this knob without a second
     // click. It was never meant to keep this knob listening to the wheel
@@ -3288,7 +3335,9 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     // native dblclick as a harmless fallback (fires for real mouse double-clicks)
     knob.addEventListener("dblclick", function(){ showKnobInfo(id, knob); });
     knob.addEventListener("wheel", function(e){
-      if (document.activeElement !== knob) return; // don't hijack page scroll unless this knob is focused
+      // Scrolling the page with the pointer resting over a knob must never turn it, so the wheel
+      // only fine-tunes a knob when Option/Alt is held (arrow keys and dragging still work as before).
+      if (!e.altKey || document.activeElement !== knob) return;
       e.preventDefault();
       if (isKnobLocked(id)){ openTierGate("knob:" + id); return; }
       setKnob(id, values[id] + (e.deltaY < 0 ? 2 : -2));
@@ -8817,12 +8866,18 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     var longPressTimer=null;
     var RANGE_PX=140, LP_MS=450, LP_TOL=6;
     function clearLP(){ if (longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; } }
+    var tgate = gemTouchGate(knob, function(cy){ dragging=true; startY=cy; startVal=Math.round((track.level==null?1:track.level)*100); });
     knob.addEventListener("pointerdown", function(e){
-      dragging=true; startY=e.clientY; startVal=Math.round((track.level==null?1:track.level)*100);
+      startY=e.clientY; startVal=Math.round((track.level==null?1:track.level)*100);
       downY=e.clientY; moved=false;
-      knob.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      knob.focus(); // so wheel-scroll right after a click/tap fine-tunes this knob
+      if (e.pointerType === "touch"){
+        dragging=false; tgate.start(e); // touch grabs only after a brief hold, so scrolling the page never turns it
+      } else {
+        dragging=true;
+        knob.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        knob.focus();
+      }
       clearLP();
       longPressTimer=setTimeout(function(){
         longPressTimer=null; dragging=false;
@@ -8831,12 +8886,17 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     });
     knob.addEventListener("pointermove", function(e){
       if (Math.abs(e.clientY-downY) > LP_TOL){ moved=true; clearLP(); }
+      if (e.pointerType === "touch"){
+        var tst = tgate.track(e);
+        if (tst === "scroll"){ dragging=false; return; }
+        if (tst !== "drag") return;
+      }
       if (dragging){
         var delta = startY - e.clientY;
         setVal(startVal + (delta/RANGE_PX)*100);
       }
     });
-    function endDrag(){ dragging=false; clearLP(); }
+    function endDrag(){ dragging=false; tgate.stop(); clearLP(); }
     knob.addEventListener("pointerup", endDrag);
     knob.addEventListener("pointercancel", endDrag);
     // Same fix as the main effect knobs above -- see that comment.
@@ -8844,7 +8904,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
       if (!dragging && document.activeElement === knob) knob.blur();
     });
     knob.addEventListener("wheel", function(e){
-      if (document.activeElement !== knob) return; // don't hijack page scroll unless this knob is focused
+      if (!e.altKey || document.activeElement !== knob) return; // page scrolling never turns a knob; Option+wheel fine-tunes
       e.preventDefault();
       setVal(Math.round((track.level==null?1:track.level)*100) + (e.deltaY < 0 ? 2 : -2));
     }, {passive:false});
