@@ -1410,6 +1410,17 @@
     font-family:var(--font-display); font-weight:600; font-size:0.9rem; cursor:pointer;
   }
   .voice-btn.locked, .voice-hf.locked{opacity:.65;}
+  /* "How it works" strip: replaces the old pop-up walkthrough. Static, never scrolls the page. */
+  .howto-strip{position:relative; margin:4px 0 16px; padding:14px 40px 12px 16px; border-radius:14px; border:1px solid rgba(0,245,255,0.35);
+    background:radial-gradient(circle at 0% 0%, rgba(0,245,255,0.10), var(--bg-panel) 70%);}
+  .howto-strip[hidden]{display:none;}
+  .howto-title{margin:0 0 8px; font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.28em; text-transform:uppercase; color:var(--cyan);}
+  .howto-steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px 16px;}
+  .howto-steps li{display:flex; align-items:flex-start; gap:10px; font-size:0.84rem; line-height:1.45; color:var(--ink-muted);}
+  .howto-n{flex:0 0 22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:0.74rem; color:#06060c; background:linear-gradient(135deg,var(--cyan),var(--gem));}
+  .howto-x{position:absolute; top:4px; right:6px; width:32px; height:32px; background:none; border:0; color:var(--ink-dim); font-size:1.3rem; line-height:1; cursor:pointer;}
+  .howto-x:hover{color:var(--ink);}
   /* Gemstar voice orb: a jewel that glows like a voice assistant. Idle = slow shimmer, listening = fast swirl + pulse */
   .voice-orb-btn{position:relative; flex-direction:column; gap:6px; padding:4px 8px 2px; min-height:0; border:0; background:none; color:var(--ink-muted);
     font-family:var(--font-display); font-weight:700; font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; -webkit-tap-highlight-color:transparent;}
@@ -1849,6 +1860,26 @@
         <input type="file" id="beat-input" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.caf,.ogg,.mp4,.m4b,video/mp4,public.audio" />
       </div>
 
+      <div class="howto-strip" id="howto-strip" role="region" aria-label="How it works" hidden>
+        <button type="button" class="howto-x" id="howto-x" aria-label="Hide" data-i18n-aria="howHide">&times;</button>
+        <p class="howto-title" data-i18n="howTitle">How it works</p>
+        <ol class="howto-steps">
+          <li><span class="howto-n">1</span><span data-i18n="howStep1">Add your vocal: record it, or drop in a file. Add a beat too if you have one.</span></li>
+          <li><span class="howto-n">2</span><span data-i18n="howStep2">Turn the knobs. Each one shows its percentage, and on Mix and Unlimited you can use Voice instead.</span></li>
+          <li><span class="howto-n">3</span><span data-i18n="howStep3">Tap A/B to flip between your raw vocal and the processed one.</span></li>
+          <li><span class="howto-n">4</span><span data-i18n="howStep4">Export your finished track.</span></li>
+        </ol>
+      </div>
+      <script>
+        (function(){
+          var box = document.getElementById("howto-strip"), x = document.getElementById("howto-x"), KEY = "gemstarHowtoHidden";
+          if (!box) return;
+          var hidden = false; try { hidden = localStorage.getItem(KEY) === "1"; } catch(e){}
+          box.hidden = hidden;
+          if (x) x.addEventListener("click", function(){ box.hidden = true; try { localStorage.setItem(KEY, "1"); } catch(e){} });
+        })();
+      </script>
+
       <div class="input-mode-row" id="input-mode-row">
         <button type="button" class="pill-btn pill-cyan active" id="input-mode-record" aria-selected="true" hidden data-i18n="recordModeRecord">Record Vocal</button>
         <button type="button" class="pill-btn pill-cyan" id="input-mode-upload" aria-selected="false" data-i18n="recordModeUpload">Drop Vocals</button>
@@ -2151,7 +2182,7 @@
     </div>
     <p class="knob-howto" data-i18n-html="knobHowto">Gently press and hold a knob, then slide up to increase the effect or slide down to decrease it.<br>Hover over a knob on computer, or double-tap it on mobile, to see its description.</p>
     <div class="voice-row" id="voice-row" hidden>
-      <button type="button" class="voice-btn voice-orb-btn" id="voice-btn" aria-pressed="false" aria-label="Voice">
+      <button type="button" class="voice-btn voice-orb-btn" id="voice-btn" aria-pressed="false" aria-label="Voice" data-i18n-title="voiceTip" title="Voice commands — tap, then just say what you want and Gemstar does it: “more Jewels”, “set M5tar to 70”, “bass off”, “play”, “from the top”, “before” or “after”, “undo”. It stops listening by itself when you stop talking. Mix and Unlimited plans.">
         <span class="gem-orb"><svg class="gem-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <defs>
 <radialGradient id="go-base" cx="38%" cy="30%" r="85%"><stop offset="0" stop-color="#26264d"/><stop offset="0.55" stop-color="#0d0d22"/><stop offset="1" stop-color="#04040c"/></radialGradient>
@@ -2185,7 +2216,7 @@
 </svg></span>
         <span id="voice-btn-label" data-i18n="voiceBtn">Voice</span>
       </button>
-      <button type="button" class="voice-hf" id="voice-hf" aria-pressed="false">Hey Gemstar: off</button>
+      <button type="button" class="voice-hf" id="voice-hf" aria-pressed="false" data-i18n-title="voiceHfTip" title="Hey Gemstar — switch this on, then just say “Hey Gemstar, more Jewels” (or say “Hey Gemstar” and then your command) with no tapping. It only listens while this tab is open, pauses while you record, and works best with headphones.">Hey Gemstar: off</button>
       <span class="voice-status" id="voice-status" role="status" aria-live="polite"></span>
       <button type="button" class="voice-undo" id="voice-undo" hidden data-i18n="voiceUndoBtn">Undo</button>
       <p class="voice-hint" data-i18n="voiceHint">Tap once and talk &mdash; it stops by itself when you stop. Try &ldquo;more Jewels&rdquo;, &ldquo;set M5tar to 70&rdquo;, &ldquo;bass off&rdquo;, &ldquo;play&rdquo; or &ldquo;undo&rdquo;. Headphones help it hear only you. <strong>Or switch on &ldquo;Hey Gemstar&rdquo;</strong> (beta) and just say &ldquo;Hey Gemstar, more Jewels&rdquo; &mdash; no tapping. It stays on next time you open Gemstar.</p>
@@ -2328,6 +2359,7 @@
           <li data-i18n="pro4">Clean Silence, custom input device picker, recordings up to 6 minutes</li>
           <li data-i18n="pro5">✨ AI Mix — one-tap level, pan &amp; tone balancing across every track, with R&amp;B, Pop, Hip-hop, Rock &amp; Afrobeat styles</li>
           <li data-i18n="pro6">🤝 Collab — invite a friend to record a layer on your track, then accept, mix &amp; download (15 invites a month)</li>
+<li data-i18n="pro8">🎙️ Voice commands — say “more Jewels” or “Hey Gemstar, set bass to 40” and the knobs move for you</li>
 <li data-i18n="pro7">💾 Save your own custom presets</li>
         </ul>
         <a class="tier-cta" href="https://buy.stripe.com/fZubJ0gzeeflbVwe4r1RC01" target="_blank" rel="noopener" data-i18n="join">Subscribe Now</a>
@@ -2347,6 +2379,7 @@
           <li data-i18n="studio4">Recordings up to 10 minutes</li>
           <li data-i18n="studio5">✨ AI Mix — one-tap level, pan &amp; tone balancing across every track, with R&amp;B, Pop, Hip-hop, Rock &amp; Afrobeat styles</li>
           <li data-i18n="studio6">🤝 Collab — invite a friend to record a layer on your track, then accept, mix &amp; download (100 invites a month)</li>
+<li data-i18n="studio8">🎙️ Voice commands — say “more Jewels” or “Hey Gemstar, set bass to 40” and the knobs move for you</li>
 <li data-i18n="studio7">💾 Save your own custom presets</li>
         </ul>
         <a class="tier-cta" href="https://buy.stripe.com/6oU7sKaaQc7d9Nod0n1RC03?prefilled_promo_code=UNLIMITED10" target="_blank" rel="noopener" data-i18n="join">Subscribe Now</a>
@@ -2400,7 +2433,7 @@
         <details class="faq-item"><summary data-i18n="faqQ5">How do I play just one part of the song?</summary><p data-i18n="faqA5">Tap the timeline under the waveform to choose where playback starts, or drag across it to select a section. Dragging turns Loop on, so that section repeats while you dial in the knobs.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ6">Why does my vocal sound robotic?</summary><p data-i18n="faqA6">That's the Speed (Tune) knob, which is high in the Auto-Tuned preset. Turn Speed down for a gentler glide and raise Humanize for a more natural sound.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ7">I press Play but hear nothing.</summary><p data-i18n="faqA7">Check your volume and that the browser tab isn't muted, then reload. If you use an audio interface, make sure your computer's sound output is set to what you're listening on. Still stuck? Email Gemstaraudio@gmail.com.</p></details>
-        <details class="faq-item"><summary data-i18n="faqQ8">What do the plans include?</summary><p data-i18n="faqA8">Starter ($19/mo): the full core vocal chain, 3 vocal tracks, and Collab (3 invites a month). Mix ($49/mo): Full Song Mix with your beat, 5 vocal tracks with their own effects chains, one-tap AI Mix, and Collab (15 invites a month to have friends record on your tracks). Unlimited ($99/mo): everything in Mix (including AI Mix), up to 100 Collab invites a month, the M5tar & Jewels signature knobs, 8 vocal tracks, unlimited songs, and 10% off your first 3 months. Every plan includes auto key detection for your beat.</p></details>
+        <details class="faq-item"><summary data-i18n="faqQ8">What do the plans include?</summary><p data-i18n="faqA8">Starter ($19/mo): the full core vocal chain, 3 vocal tracks, and Collab (3 invites a month). Mix ($49/mo): Full Song Mix with your beat, 5 vocal tracks with their own effects chains, one-tap AI Mix, voice commands, and Collab (15 invites a month to have friends record on your tracks). Unlimited ($99/mo): everything in Mix (including AI Mix and voice commands), up to 100 Collab invites a month, the M5tar & Jewels signature knobs, 8 vocal tracks, unlimited songs, and 10% off your first 3 months. Every plan includes auto key detection for your beat.</p></details>
         <details class="faq-item"><summary data-i18n="faqQCollab">What is Collab?</summary><p data-i18n="faqACollab">Collab lets you invite a friend to record a layer over one of your tracks, from their phone or computer, with no account needed. You get an email, listen, accept or mute their layer, adjust its volume and timing, and download the full mix. Collab is included on every paid plan: 3 invites a month on Starter, 15 on Mix, 100 on Unlimited. Your friend never needs a paid plan.</p></details>
         <details class="faq-item"><summary data-i18n="aiMixHowQ">How does AI Mix work?</summary><p data-i18n="aiMixHowA">AI Mix is a one-tap balancing pass. 1) It listens: it measures how loud each take really is, ignoring the silence between phrases. 2) It sets every volume so the tracks blend, with the lead forward and everything else behind it. 3) It gives each track a job (lead, background, double panned left or right, or ad-lib) and sets that track's pan and tone (Punch, Bass, Voice, Highs, Smooth) to suit it. 4) On Balanced it adds no effects: no reverb, delay, widening or radio. Pick R&B, Pop, Hip-hop, Rock or Afrobeat and it also tilts the tone, the beat balance and a light touch of space and width toward that genre (starting points, not magic: tweak any knob afterwards). 5) If a beat is loaded, it sets the beat a few dB under your vocals and dips the beat's mids a little so your voice sits clearly on top. A card then shows exactly what changed on each track, and Undo puts everything back. It's a starting point, so tweak any knob afterwards. Included in the Mix and Unlimited plans.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ9">Does Gemstar remember my settings?</summary><p data-i18n="faqA9">Yes, in the same browser. Your knobs, output gain, Auto-Tune key and language are saved automatically. Audio files aren't stored, but drop the same files again and each one picks its level, pan and knob settings back up.</p></details>
@@ -2606,8 +2639,8 @@ calibrateSyncTapBtn:"TAP",
       pricingEyebrow:"Plans", pricingTitle:"Pick your monthly chain",
       pricingSub:"Every plan runs the full vocal chain — Mix builds on that with the Full Song Mix; Unlimited adds both engineers' signature knobs too.",
       starterName:"Starter", starterSub:"For the bedroom studio — dial in your vocal chain (up to 3 vocal tracks, no Full Song Mix yet).", starter1:"Full vocal chain — 13 core knobs", starter2:"Pitch correction with key & scale lock — auto-detects your beat's key", starter3:"Recordings up to 3 minutes, 3 vocal tracks", starter4:"Standard MP3/WAV export", starter5:"🤝 Collab — invite a friend to record a layer on your track (3 invites a month)",
-      proName:"Mix", proSub:"For the home studio — full songs, mixed and mastered, with up to 5 vocal tracks that each get their own independent effects chain.", pro1:"Full Song Mix — vocal + beat, mastered together", pro3:"Up to 5 vocal tracks, each with its own full effects chain — plus pan, mute, solo & role presets", pro4:"Clean Silence, custom input device picker, recordings up to 6 minutes", pro5:"✨ AI Mix — one-tap level, pan & tone balancing across every track, with R&B, Pop, Hip-hop, Rock & Afrobeat styles", pro6:"🤝 Collab — invite a friend to record a layer on your track, then accept, mix & download (15 invites a month)", pro7:"💾 Save your own custom presets",
-      studioName:"Unlimited", studioSub:"For the working studio — up to 8 vocal tracks, each with its own effects chain, plus stem export for your DAW.", studio0:"M5tar & Jewels signature knobs unlocked", studio1:"Everything in Mix, plus more", studio2:"Up to 8 vocal tracks, each with its own full effects chain", studio3:"Stem Export — every vocal as its own 24-bit WAV, ready for your DAW", studio4:"Recordings up to 10 minutes", studio5:"✨ AI Mix — one-tap level, pan & tone balancing across every track, with R&B, Pop, Hip-hop, Rock & Afrobeat styles", studio6:"🤝 Collab — invite a friend to record a layer on your track, then accept, mix & download (100 invites a month)", studio7:"💾 Save your own custom presets",
+      proName:"Mix", proSub:"For the home studio — full songs, mixed and mastered, with up to 5 vocal tracks that each get their own independent effects chain.", pro1:"Full Song Mix — vocal + beat, mastered together", pro3:"Up to 5 vocal tracks, each with its own full effects chain — plus pan, mute, solo & role presets", pro4:"Clean Silence, custom input device picker, recordings up to 6 minutes", pro5:"✨ AI Mix — one-tap level, pan & tone balancing across every track, with R&B, Pop, Hip-hop, Rock & Afrobeat styles", pro6:"🤝 Collab — invite a friend to record a layer on your track, then accept, mix & download (15 invites a month)", pro7:"💾 Save your own custom presets", pro8:"🎙️ Voice commands — say “more Jewels” or “Hey Gemstar, set bass to 40” and the knobs move for you",
+      studioName:"Unlimited", studioSub:"For the working studio — up to 8 vocal tracks, each with its own effects chain, plus stem export for your DAW.", studio0:"M5tar & Jewels signature knobs unlocked", studio1:"Everything in Mix, plus more", studio2:"Up to 8 vocal tracks, each with its own full effects chain", studio3:"Stem Export — every vocal as its own 24-bit WAV, ready for your DAW", studio4:"Recordings up to 10 minutes", studio5:"✨ AI Mix — one-tap level, pan & tone balancing across every track, with R&B, Pop, Hip-hop, Rock & Afrobeat styles", studio6:"🤝 Collab — invite a friend to record a layer on your track, then accept, mix & download (100 invites a month)", studio7:"💾 Save your own custom presets", studio8:"🎙️ Voice commands — say “more Jewels” or “Hey Gemstar, set bass to 40” and the knobs move for you",
       studioPitch:"Most producers pick this — the M5tar & Jewels signature knobs, more tracks than Mix, and full stem export for your DAW.",
       studioDiscount:"10% off your first 3 months — applied automatically, no code needed",
       bestSeller:"BEST SELLER", join:"Subscribe Now",
@@ -2671,6 +2704,8 @@ calibrateSyncTapBtn:"TAP",
       knobHowto:"Gently press and hold a knob, then slide up to increase the effect or slide down to decrease it.<br>Hover over a knob on computer, or double-tap it on mobile, to see its description.",
       voiceBtn:"Voice", voiceListeningBtn:"Listening…", voiceUndoBtn:"Undo",
       voiceHint:"Tap once and talk — it stops by itself when you stop. Try “more Jewels”, “set M5tar to 70”, “bass off”, “play” or “undo”. Headphones help it hear only you. Or switch on “Hey Gemstar” (beta) and just say “Hey Gemstar, more Jewels” — no tapping. It stays on next time you open Gemstar.",
+      voiceTip:"Voice commands — tap, then just say what you want and Gemstar does it: “more Jewels”, “set M5tar to 70”, “bass off”, “play”, “from the top”, “before” or “after”, “undo”. It stops listening by itself when you stop talking. Mix and Unlimited plans.",
+      voiceHfTip:"Hey Gemstar — switch this on, then just say “Hey Gemstar, more Jewels” (or say “Hey Gemstar” and then your command) with no tapping. It only listens while this tab is open, pauses while you record, and works best with headphones.",
       voiceHfOff:"Hey Gemstar: off", voiceHfOn:"Hey Gemstar: on", voiceHfListening:"Listening for “Hey Gemstar” — try “Hey Gemstar, more Jewels”", voiceHfYes:"Yes? Say a command…", voiceHfPaused:"Hands-free paused while you record",
       voiceListening:"Listening… say a command", voiceNone:"Didn't hear anything. Tap and try again.", voiceUnknown:"Didn't catch a command in", voiceTry:"Try “more Jewels” or “set M5tar to 70”.",
       voiceLocked:"is locked on your plan", voiceBusyRec:"Finish your recording first, then use voice.", voiceDenied:"Allow the microphone and speech recognition for this site, then tap again.",
@@ -2715,7 +2750,7 @@ calibrateSyncTapBtn:"TAP",
       faqQ5:"How do I play just one part of the song?", faqA5:"Tap the timeline under the waveform to choose where playback starts, or drag across it to select a section. Dragging turns Loop on, so that section repeats while you dial in the knobs.",
       faqQ6:"Why does my vocal sound robotic?", faqA6:"That's the Speed (Tune) knob, which is high in the Auto-Tuned preset. Turn Speed down for a gentler glide and raise Humanize for a more natural sound.",
       faqQ7:"I press Play but hear nothing.", faqA7:"Check your volume and that the browser tab isn't muted, then reload. If you use an audio interface, make sure your computer's sound output is set to what you're listening on. Still stuck? Email Gemstaraudio@gmail.com.",
-      faqQ8:"What do the plans include?", faqA8:"Starter ($19/mo): the full core vocal chain, 3 vocal tracks, and Collab (3 invites a month). Mix ($49/mo): Full Song Mix with your beat, 5 vocal tracks with their own effects chains, one-tap AI Mix, and Collab (15 invites a month to have friends record on your tracks). Unlimited ($99/mo): everything in Mix (including AI Mix), up to 100 Collab invites a month, the M5tar & Jewels signature knobs, 8 vocal tracks, unlimited songs, and 10% off your first 3 months. Every plan includes auto key detection for your beat.",
+      faqQ8:"What do the plans include?", faqA8:"Starter ($19/mo): the full core vocal chain, 3 vocal tracks, and Collab (3 invites a month). Mix ($49/mo): Full Song Mix with your beat, 5 vocal tracks with their own effects chains, one-tap AI Mix, voice commands, and Collab (15 invites a month to have friends record on your tracks). Unlimited ($99/mo): everything in Mix (including AI Mix and voice commands), up to 100 Collab invites a month, the M5tar & Jewels signature knobs, 8 vocal tracks, unlimited songs, and 10% off your first 3 months. Every plan includes auto key detection for your beat.",
       vocalCapNote:"{count} of {max} vocal tracks used ({plan} plan). Each track runs live in your browser, so higher tiers allow more at once.",
       knobs:{hipass:"Hi-Pass",lowpass:"Low-Pass",punch:"Punch",bass:"Bass",voice:"Voice",highs:"Highs",smooth:"Smooth",tune:"Speed",humanize:"Humanize",space:"Space",wide:"Wide",radio:"Radio",m5tar:"M5tar",jewels:"Jewels",delay:"Delay"},
       pitchGroupLabel:"Auto-Tune", filterGroupLabel:"Filters",
@@ -2769,6 +2804,7 @@ calibrateSyncTapBtn:"TAP",
       midiClearBtn:"Clear All Mappings",
       midiCcTag:"CC {cc}",
       welcomeSkip:"Skip", welcomeBack:"Back", welcomeNext:"Next", welcomeGotIt:"Let's Go",
+      howTitle:"How it works", howHide:"Hide", howStep1:"Add your vocal: record it, or drop in a file. Add a beat too if you have one.", howStep2:"Turn the knobs. Each one shows its percentage, and on Mix and Unlimited you can use Voice instead.", howStep3:"Tap A/B to flip between your raw vocal and the processed one.", howStep4:"Export your finished track.",
       welcomeStep1Title:"Welcome to Gemstar",
       welcomeStep1Desc:"Two engineers built the chain behind this tool from real sessions — not off-the-shelf presets. Here's a quick look at how it works.",
       welcomeStep2Title:"Record or Upload",
@@ -2875,8 +2911,8 @@ calibrateSyncTapBtn:"TOCAR",
       pricingEyebrow:"Planes", pricingTitle:"Elige tu cadena mensual",
       pricingSub:"Todos los planes usan la cadena vocal completa — Mix suma la Mezcla De Canción Completa; Ilimitado añade también las perillas de firma de ambos ingenieros.",
       starterName:"Inicial", starterSub:"Para el estudio casero — ajusta tu cadena vocal (hasta 3 pistas vocales, sin Mezcla De Canción Completa todavía).", starter1:"Cadena vocal completa — 13 perillas base", starter2:"Corrección de tono con bloqueo de tonalidad y escala — detecta automáticamente el tono de tu beat", starter3:"Grabaciones de hasta 3 minutos, 3 pistas vocales", starter4:"Exportación estándar en MP3/WAV", starter5:"🤝 Collab — invita a un amigo a grabar una capa en tu pista (3 invitaciones al mes)",
-      proName:"Mix", proSub:"Para el home studio — canciones completas, mezcladas y masterizadas, con hasta 5 pistas vocales, cada una con su propia cadena de efectos independiente.", pro1:"Mezcla De Canción Completa — voz + beat, masterizados juntos", pro3:"Hasta 5 pistas vocales, cada una con su propia cadena de efectos completa — más pan, silencio, solo y roles preestablecidos", pro4:"Silencio Limpio, selector de dispositivo de entrada, grabaciones de hasta 6 minutos", pro5:"✨ Mezcla IA — equilibra niveles, panorama y tono en cada pista con un toque, con estilos R&B, Pop, Hip-hop, Rock y Afrobeat", pro6:"🤝 Collab — invita a un amigo a grabar una capa en tu pista; acéptala, mézclala y descárgala (15 invitaciones al mes)", pro7:"💾 Guarda tus propios preajustes personalizados",
-      studioName:"Ilimitado", studioSub:"Para el estudio profesional — hasta 8 pistas vocales, cada una con su propia cadena de efectos, más exportación de stems para tu DAW.", studio0:"Perillas de firma M5tar y Jewels desbloqueadas", studio1:"Todo lo del plan Mix, y más", studio2:"Hasta 8 pistas vocales, cada una con su propia cadena de efectos completa", studio3:"Exportación de Stems — cada voz como su propio WAV de 24 bits, listo para tu DAW", studio4:"Grabaciones de hasta 10 minutos", studio5:"✨ Mezcla IA — equilibra niveles, panorama y tono en cada pista con un toque, con estilos R&B, Pop, Hip-hop, Rock y Afrobeat", studio6:"🤝 Collab — invita a un amigo a grabar una capa en tu pista; acéptala, mézclala y descárgala (100 invitaciones al mes)", studio7:"💾 Guarda tus propios preajustes personalizados",
+      proName:"Mix", proSub:"Para el home studio — canciones completas, mezcladas y masterizadas, con hasta 5 pistas vocales, cada una con su propia cadena de efectos independiente.", pro1:"Mezcla De Canción Completa — voz + beat, masterizados juntos", pro3:"Hasta 5 pistas vocales, cada una con su propia cadena de efectos completa — más pan, silencio, solo y roles preestablecidos", pro4:"Silencio Limpio, selector de dispositivo de entrada, grabaciones de hasta 6 minutos", pro5:"✨ Mezcla IA — equilibra niveles, panorama y tono en cada pista con un toque, con estilos R&B, Pop, Hip-hop, Rock y Afrobeat", pro6:"🤝 Collab — invita a un amigo a grabar una capa en tu pista; acéptala, mézclala y descárgala (15 invitaciones al mes)", pro7:"💾 Guarda tus propios preajustes personalizados", pro8:"🎙️ Comandos de voz — di “más Jewels” o “Hey Gemstar, pon el bajo en 40” y las perillas se mueven solas",
+      studioName:"Ilimitado", studioSub:"Para el estudio profesional — hasta 8 pistas vocales, cada una con su propia cadena de efectos, más exportación de stems para tu DAW.", studio0:"Perillas de firma M5tar y Jewels desbloqueadas", studio1:"Todo lo del plan Mix, y más", studio2:"Hasta 8 pistas vocales, cada una con su propia cadena de efectos completa", studio3:"Exportación de Stems — cada voz como su propio WAV de 24 bits, listo para tu DAW", studio4:"Grabaciones de hasta 10 minutos", studio5:"✨ Mezcla IA — equilibra niveles, panorama y tono en cada pista con un toque, con estilos R&B, Pop, Hip-hop, Rock y Afrobeat", studio6:"🤝 Collab — invita a un amigo a grabar una capa en tu pista; acéptala, mézclala y descárgala (100 invitaciones al mes)", studio7:"💾 Guarda tus propios preajustes personalizados", studio8:"🎙️ Comandos de voz — di “más Jewels” o “Hey Gemstar, pon el bajo en 40” y las perillas se mueven solas",
       studioPitch:"La mayoría de los productores elige este — las perillas de firma M5tar y Jewels, más pistas que Mix, y exportación completa de stems.",
       studioDiscount:"10% de descuento tus primeros 3 meses — se aplica automáticamente, sin código",
       bestSeller:"MÁS VENDIDO", join:"Suscribirme Ahora",
@@ -2940,6 +2976,8 @@ calibrateSyncTapBtn:"TOCAR",
       knobHowto:"Presiona suavemente y mantén una perilla, luego desliza hacia arriba para aumentar el efecto o hacia abajo para disminuirlo. Toca dos veces una perilla para ver su descripción (o pasa el cursor sobre ella en computadora).",
       voiceBtn:"Voz", voiceListeningBtn:"Escuchando…", voiceUndoBtn:"Deshacer",
       voiceHint:"Toca una vez y habla — se detiene solo cuando terminas. Prueba “más Jewels”, “pon M5tar en 70”, “bajo apagado”, “reproducir” o “deshacer”. Con audífonos te escucha solo a ti. O activa “Hey Gemstar” (beta) y di “Hey Gemstar, más Jewels”, sin tocar nada. Se queda activado la próxima vez que abras Gemstar.",
+      voiceTip:"Comandos de voz — toca y di lo que quieres y Gemstar lo hace: “más Jewels”, “pon M5tar en 70”, “bajo apagado”, “reproducir”, “desde el principio”, “antes” o “después”, “deshacer”. Deja de escuchar solo cuando terminas de hablar. Planes Mix y Unlimited.",
+      voiceHfTip:"Hey Gemstar — actívalo y di “Hey Gemstar, más Jewels” (o di “Hey Gemstar” y luego tu comando) sin tocar nada. Solo escucha mientras esta pestaña está abierta, se pausa mientras grabas y funciona mejor con audífonos.",
       voiceHfOff:"Hey Gemstar: apagado", voiceHfOn:"Hey Gemstar: activado", voiceHfListening:"Escuchando “Hey Gemstar” — prueba “Hey Gemstar, más Jewels”", voiceHfYes:"¿Sí? Di un comando…", voiceHfPaused:"Manos libres en pausa mientras grabas",
       voiceListening:"Escuchando… di un comando", voiceNone:"No escuché nada. Toca e inténtalo de nuevo.", voiceUnknown:"No entendí un comando en", voiceTry:"Prueba “más Jewels” o “pon M5tar en 70”.",
       voiceLocked:"está bloqueada en tu plan", voiceBusyRec:"Termina tu grabación primero y luego usa la voz.", voiceDenied:"Permite el micrófono y el reconocimiento de voz para este sitio y toca de nuevo.",
@@ -2984,7 +3022,7 @@ calibrateSyncTapBtn:"TOCAR",
       faqQ5:"¿Cómo reproduzco solo una parte de la canción?", faqA5:"Toca la línea de tiempo debajo de la forma de onda para elegir dónde empieza, o arrastra para seleccionar una sección. Al arrastrar se activa el Bucle y esa sección se repite mientras ajustas.",
       faqQ6:"¿Por qué mi voz suena robótica?", faqA6:"Es la perilla Speed (Tune), que está alta en el preset Auto-Tuned. Bájala para un deslizamiento más suave y sube Humanize para un sonido más natural.",
       faqQ7:"Presiono Reproducir y no escucho nada.", faqA7:"Revisa el volumen y que la pestaña no esté silenciada, y recarga la página. Si usas una interfaz de audio, verifica que la salida de sonido de tu computadora sea la que estás escuchando. ¿Sigue sin funcionar? Escribe a Gemstaraudio@gmail.com.",
-      faqQ8:"¿Qué incluye cada plan?", faqA8:"Starter ($19/mes): la cadena vocal principal completa, 3 pistas vocales y Collab (3 invitaciones al mes). Mix ($49/mes): Mezcla Completa con tu beat, 5 pistas vocales con su propia cadena de efectos, Mezcla IA con un toque y Collab (15 invitaciones al mes para que tus amigos graben en tus pistas). Unlimited ($99/mes): todo lo de Mix (incluyendo Mezcla IA), hasta 100 invitaciones de Collab al mes, las perillas firma de M5tar y Jewels, 8 pistas vocales, canciones ilimitadas, y 10% de descuento tus primeros 3 meses. Todos los planes incluyen detección automática del tono de tu beat.",
+      faqQ8:"¿Qué incluye cada plan?", faqA8:"Starter ($19/mes): la cadena vocal principal completa, 3 pistas vocales y Collab (3 invitaciones al mes). Mix ($49/mes): Mezcla Completa con tu beat, 5 pistas vocales con su propia cadena de efectos, Mezcla IA con un toque, comandos de voz y Collab (15 invitaciones al mes para que tus amigos graben en tus pistas). Unlimited ($99/mes): todo lo de Mix (incluyendo Mezcla IA y comandos de voz), hasta 100 invitaciones de Collab al mes, las perillas firma de M5tar y Jewels, 8 pistas vocales, canciones ilimitadas, y 10% de descuento tus primeros 3 meses. Todos los planes incluyen detección automática del tono de tu beat.",
       vocalCapNote:"{count} de {max} pistas vocales usadas (plan {plan}). Cada pista corre en vivo en tu navegador, por eso los planes más altos permiten más a la vez.",
       knobs:{hipass:"Pasa-Altos",lowpass:"Pasa-Bajos",punch:"Pegada",bass:"Bajo",voice:"Voz",highs:"Agudos",smooth:"Suave",tune:"Velocidad",humanize:"Humanizar",space:"Espacio",wide:"Amplio",radio:"Radio",m5tar:"M5tar",jewels:"Jewels",delay:"Retardo"},
       pitchGroupLabel:"Auto-Tune", filterGroupLabel:"Filtros",
@@ -3038,6 +3076,7 @@ calibrateSyncTapBtn:"TOCAR",
       midiClearBtn:"Borrar Todas Las Asignaciones",
       midiCcTag:"CC {cc}",
       welcomeSkip:"Omitir", welcomeBack:"Atrás", welcomeNext:"Siguiente", welcomeGotIt:"Vamos",
+      howTitle:"Cómo funciona", howHide:"Ocultar", howStep1:"Agrega tu voz: grábala o sube un archivo. Agrega también un beat si tienes uno.", howStep2:"Mueve las perillas. Cada una muestra su porcentaje, y en Mix y Unlimited puedes usar Voz en su lugar.", howStep3:"Toca A/B para alternar entre tu voz sin procesar y la procesada.", howStep4:"Exporta tu pista terminada.",
       welcomeStep1Title:"Bienvenido a Gemstar",
       welcomeStep1Desc:"Dos ingenieros construyeron esta cadena a partir de sesiones reales — no de preajustes genéricos. Aquí un vistazo rápido de cómo funciona.",
       welcomeStep2Title:"Graba o Sube un Archivo",
@@ -3072,6 +3111,10 @@ calibrateSyncTapBtn:"TOCAR",
     document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
       var key = el.getAttribute("data-i18n-aria");
       if (STR[l][key] !== undefined) el.setAttribute("aria-label", STR[l][key]);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function(el){
+      var key = el.getAttribute("data-i18n-title");
+      if (STR[l][key] !== undefined) el.setAttribute("title", STR[l][key]);
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){
       var key = el.getAttribute("data-i18n-placeholder");
@@ -12896,7 +12939,7 @@ reader.readAsText(file);
     }
 
     /* ---- listening ---- */
-    var rec = null, listening = false, gotFinal = false, finalAlts = [], lastInterim = "", silenceTimer = 0, startTimer = 0, hardTimer = 0, handled = false;
+    var rec = null, listening = false, gotFinal = false, finalAlts = [], lastInterim = "", silenceTimer = 0, startTimer = 0, hardTimer = 0, earlyTimer = 0, handled = false;
     function setListening(on){
       listening = on;
       btn.classList.toggle("listening", on);
@@ -12904,7 +12947,7 @@ reader.readAsText(file);
       var lab = document.getElementById("voice-btn-label");
       if (lab) lab.textContent = on ? T("voiceListeningBtn", "Listening…") : T("voiceBtn", "Voice");
     }
-    function clearTimers(){ clearTimeout(silenceTimer); clearTimeout(startTimer); clearTimeout(hardTimer); }
+    function clearTimers(){ clearTimeout(silenceTimer); clearTimeout(startTimer); clearTimeout(hardTimer); clearTimeout(earlyTimer); }
     function handle(){
       if (handled) return; handled = true;
       var alts = finalAlts.length ? finalAlts : (lastInterim ? [lastInterim] : []);
@@ -12938,9 +12981,21 @@ reader.readAsText(file);
           } else interim += r[0].transcript;
         }
         if (interim){ lastInterim = interim; say("“" + interim.trim() + "”", "live"); }
-        clearTimeout(silenceTimer);
-        // end as soon as the voice stops: right away on a final result, or ~1.3 s after the last words
-        silenceTimer = setTimeout(function(){ try { rec.stop(); } catch(e){} }, gotFinal ? 250 : 1300);
+        clearTimeout(silenceTimer); clearTimeout(earlyTimer);
+        if (gotFinal){ silenceTimer = setTimeout(function(){ try { rec.stop(); } catch(e){} }, 60); return; }
+        // Faster: don't wait for the browser to call the sentence finished. As soon as what you've said so far is a
+        // complete command and has settled for a moment (a bit longer if it ends in a number, in case more digits follow),
+        // run it right away and stop listening.
+        var live = interim.trim(), cmdNow = live ? parse(live) : null;
+        if (cmdNow && !handled){
+          earlyTimer = setTimeout(function(){
+            if (handled) return; handled = true; clearTimers(); run(cmdNow, live);
+            try { rec.abort(); } catch(e){ try { rec.stop(); } catch(e2){} }
+            setListening(false); // don't wait for the browser's "ended" event to turn the orb off
+          }, /\d$/.test(norm(live)) ? 520 : 360);
+        }
+        // otherwise end soon after the voice stops
+        silenceTimer = setTimeout(function(){ try { rec.stop(); } catch(e){} }, 900);
       };
       rec.onerror = function(e){
         var code = e && e.error;
@@ -12953,6 +13008,7 @@ reader.readAsText(file);
         clearTimers(); setListening(false);
         handle();
       };
+      setListening(true); say(T("voiceListening", "Listening… say a command"), "live"); // light up the orb the instant you tap
       try { rec.start(); } catch(e){ setListening(false); say(T("voiceNoSupport", "Voice isn't available in this browser."), "warn"); }
     }
 
@@ -13013,14 +13069,30 @@ reader.readAsText(file);
       try { r = new SR(); } catch(e){ return; }
       hfRec = r;
       r.lang = lang === "es" ? "es-US" : "en-US";
-      r.continuous = true; r.interimResults = false; r.maxAlternatives = 5;
+      r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
       biasPhrases(r);
+      var fired = {}, early = {};
       r.onresult = function(e){
         for (var i = e.resultIndex; i < e.results.length; i++){
-          if (!e.results[i].isFinal) continue;
           var res = e.results[i], text = res[0].transcript;
           for (var a = 0; a < res.length; a++){ if (WAKE.test(norm(res[a].transcript))){ text = res[a].transcript; break; } }
-          hfHandle(text);
+          if (res.isFinal){
+            clearTimeout(early[i]);
+            if (fired[i]) continue;          // already acted on this phrase while you were still finishing it
+            hfHandle(text);
+          } else if (!fired[i]){
+            // Faster: once "Hey Gemstar <command>" is complete and has settled for a moment, run it without waiting for the final result
+            (function(idx, txt){
+              clearTimeout(early[idx]);
+              var nt = norm(txt), m = WAKE.exec(nt), restT = m ? m[1].trim() : "";
+              if (!restT && Date.now() >= hfArmedUntil) return;   // wake word alone: wait for the command
+              if (!parse(restT || nt)) return;
+              early[idx] = setTimeout(function(){
+                if (hfRec !== r || fired[idx]) return;
+                fired[idx] = true; hfHandle(txt);
+              }, /\d$/.test(nt) ? 520 : 380);
+            })(i, text);
+          }
         }
       };
       r.onerror = function(e){
@@ -15601,7 +15673,8 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
   (function(){
     var seen = false;
     try { seen = localStorage.getItem(WELCOME_SEEN_KEY) === "1"; } catch(e){}
-    if (!seen) openWelcome();
+    // The first-visit welcome pop-ups are retired: the inline "How it works" strip near the top replaces them
+    // (it never moves the page). openWelcome() stays available in case it is wanted again.
   })();
   // Silently reconnect MIDI on return visits if the browser already granted
   // access before -- never prompt for permission without the user clicking
@@ -16345,7 +16418,11 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
     };
   }
 
+  // The guided callout bubbles scrolled the page around and could leave people stranded mid-page, so they are
+  // switched off; the static "How it works" strip near the top of the page replaces them.
+  var TOURS_ENABLED = false;
   function runSteps(steps, doneKey){
+    if (!TOURS_ENABLED) return;
     var i = 0;
     function next(){
       if (i >= steps.length){ markSeen(doneKey); scrollBackToTopAfterTour(); return; }
