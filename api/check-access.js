@@ -40,6 +40,8 @@ const MIX_KNOBS_GRANDFATHER_CUTOFF = 1792023942;
 const ALLOWLIST = [
   "m5tarmusicnyc@gmail.com",
   "gemsquadproductions@gmail.com",
+  // Google Play review access (temporary): remove after the app is approved.
+  "playreview@gemstaraudio.com",
 ];
 const ALLOWLIST_TIER = "unlimited";
 
