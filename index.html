@@ -67,6 +67,13 @@
   .lang-toggle button.active{background:var(--cyan); color:#03191b; font-weight:600;}
 
   .nav-right{display:flex; align-items:center; gap:10px;}
+  /* Small phones (about 360px, the most common Android width): the buttons don't fit beside the logo, so they drop to their own row instead of stretching the page and clipping the popups */
+  @media (max-width:480px){
+    nav.top{flex-wrap:wrap; row-gap:14px; padding-block:16px;}
+    .nav-right{flex:1 1 100%; justify-content:space-between; gap:8px;}
+    .help-btn{padding:7px 11px;}
+    .lang-toggle button{padding:7px 12px;}
+  }
   .help-btn{
     display:flex; align-items:center; gap:5px;
     padding:7px 13px; border-radius:20px; border:1px solid var(--line);
@@ -1120,7 +1127,7 @@
   .pill-purple{border:1px solid var(--gem); color:var(--gem); box-shadow:0 0 14px -6px rgba(255,46,136,0.6) inset;}
   select#preset-select{ appearance:none; -webkit-appearance:none; }
   .status-row{
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
     border:1px solid var(--line); border-radius:10px; padding:13px 18px;
   }
   .bypass-switch > span:first-child{font-size:0.82rem; color:var(--ink-muted);}
@@ -1177,7 +1184,7 @@
   .master-panel-head{display:flex; align-items:center; justify-content:center;}
   .master-desc{text-align:center; font-size:0.8rem; color:var(--ink-muted); margin:8px 0 14px; max-width:52ch; margin-inline:auto;}
   .master-row{display:flex; gap:12px; flex-wrap:wrap;}
-  .master-row > *{flex:1 1 180px;}
+  .master-row > *{flex:1 1 180px; min-width:0; max-width:100%;}
   select#lufs-target{appearance:none; -webkit-appearance:none; font-size:0.76rem;}
   .master-status{font-size:0.78rem; margin-top:10px; min-height:1.2em; text-align:center; color:var(--ink-muted);}
   .master-status.ok{color:var(--ok);}
@@ -2473,7 +2480,7 @@
       <span>Pre-render vocals (beta) &mdash; plays your finished, processed vocal instead of running the effects live. Try it if Smooth playback still isn't enough.</span>
     </label>
     <span data-i18n="footerText">Gemstar &middot; M5tar Studio x Gemsquad Productions &middot; &copy; 2026 Gem Star Audio LLC</span>
-    <span style="display:flex; gap:14px;">
+    <span style="display:flex; flex-wrap:wrap; gap:6px 14px;">
       <a href="/help.html">Help</a>
       <a href="/legal.html#terms">Terms</a>
       <a href="/legal.html#privacy">Privacy</a>
