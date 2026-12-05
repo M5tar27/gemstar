@@ -12929,10 +12929,12 @@ reader.readAsText(file);
       return true;
     }
 
-    // Chrome (newer versions) lets us hint which words to expect; harmless where it isn't supported
+    // Chrome (newer versions) lets us hint which words to expect; harmless where it isn't supported.
+    // If a browser answers with a "network" error while the hint list is on, we retry once without it.
+    var noBias = false;
     function biasPhrases(r){
       try {
-        if (window.SpeechRecognitionPhrase && "phrases" in r){
+        if (!noBias && window.SpeechRecognitionPhrase && "phrases" in r){
           r.phrases = ["M5tar","Jewels","Gemstar","hi-pass","low-pass","humanize","auto-tune"].map(function(p){ return new window.SpeechRecognitionPhrase(p, 5.0); });
         }
       } catch(e){}
@@ -13001,7 +13003,11 @@ reader.readAsText(file);
         var code = e && e.error;
         if (code === "not-allowed" || code === "service-not-allowed"){ handled = true; say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
         else if (code === "no-speech"){ handled = true; say(T("voiceNone", "Didn't hear anything. Tap and try again."), "warn"); }
-        else if (code === "network"){ handled = true; say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); }
+        else if (code === "network"){
+          handled = true;
+          if (!noBias && window.SpeechRecognitionPhrase){ noBias = true; setTimeout(function(){ start(); }, 250); } // retry once without the word hints
+          else { noBias = false; say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); }
+        }
         else if (code === "audio-capture"){ handled = true; say(T("voiceNoMic", "No microphone found."), "warn"); }
       };
       rec.onend = function(){
@@ -13098,14 +13104,14 @@ reader.readAsText(file);
       r.onerror = function(e){
         var code = e && e.error;
         if (code === "not-allowed" || code === "service-not-allowed"){ hfOn = false; hfStop(); hfLabel(); hfRemember(false); say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
-        else if (code === "network"){ hfFails++; }
+        else if (code === "network"){ hfFails++; if (!noBias && window.SpeechRecognitionPhrase) noBias = true; }
       };
       r.onend = function(){
         if (hfRec !== r) return;
         hfRec = null;
         if (!hfOn || hfPaused) return;
         // the browser ends a long session on its own every minute or so; just start it again (backing off if it keeps failing)
-        if (hfFails >= 4){ hfOn = false; hfLabel(); say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); return; }
+        if (hfFails >= 4){ noBias = false; hfOn = false; hfLabel(); say(T("voiceNetwork", "Voice needs an internet connection."), "warn"); return; }
         var quick = Date.now() - hfLastStart < 1500; if (quick) hfFails++; else hfFails = 0;
         hfRestart = setTimeout(function(){ hfStart(); }, quick ? 1200 : 250);
       };
