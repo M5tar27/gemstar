@@ -1454,6 +1454,22 @@
   .voice-btn.locked::after, .voice-hf.locked::after{content:"\1F512"; font-size:0.8em; margin-left:6px;}
   .voice-btn.listening{border-color:var(--gem); color:#fff; background:rgba(255,46,136,0.2); animation:voice-pulse 1.1s ease-in-out infinite;}
   @keyframes voice-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,46,136,0.45);} 50%{box-shadow:0 0 0 8px rgba(255,46,136,0);}}
+  /* Floating voice orb (bottom-right): a small copy of the voice orb that appears while the main one is scrolled out of view */
+  .voice-fab-wrap{position:fixed; right:14px; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); z-index:70; display:flex; flex-direction:column; align-items:flex-end; gap:8px; pointer-events:none;}
+  body:has(.free-email-card) .voice-fab-wrap{bottom:calc(290px + env(safe-area-inset-bottom, 0px));}
+  .voice-fab{pointer-events:auto; position:relative; display:block; width:60px; height:60px; padding:0; border:0; border-radius:50%; background:rgba(10,10,18,0.55); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; animation:fabIn .25s ease-out;}
+  .voice-fab .gem-orb{width:60px; height:60px;}
+  .voice-fab:active .gem-orb{transform:scale(0.94);}
+  .voice-fab:focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+  .voice-fab.listening .gem-orb{animation:orbPulse 1.05s ease-in-out infinite; filter:drop-shadow(0 0 14px rgba(0,245,255,0.75)) drop-shadow(0 0 30px rgba(255,46,136,0.55));}
+  .voice-fab.listening .orb-blobs{animation-duration:2.8s;}
+  .voice-fab.listening .orb-facets{animation-duration:1.1s;}
+  .voice-fab.locked .gem-orb{filter:grayscale(0.85) brightness(0.75); animation:none;}
+  .voice-fab.locked::after{content:"\1F512"; position:absolute; top:-2px; right:-2px; font-size:0.9rem;}
+  .voice-fab-say{pointer-events:none; max-width:min(78vw,260px); padding:8px 12px; border-radius:12px; background:var(--bg-panel); border:1px solid var(--line-strong); color:var(--ink); font-size:0.82rem; line-height:1.35; box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+  .voice-fab-say.ok{border-color:var(--ok);} .voice-fab-say.warn{border-color:var(--danger);}
+  @keyframes fabIn{from{opacity:0; transform:scale(0.7);} to{opacity:1; transform:scale(1);}}
+  @media (prefers-reduced-motion:reduce){ .voice-fab, .voice-fab.listening .gem-orb{animation:none !important;} }
   .voice-hf{padding:9px 14px; min-height:44px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-muted); font-size:0.8rem; cursor:pointer;}
   .voice-hf[aria-pressed="true"]{border-color:var(--ok); color:var(--ok); background:rgba(60,242,160,0.08);}
   .voice-status{font-size:0.86rem; color:var(--ink-muted); min-height:1.2em; line-height:1.4; flex:1 1 180px;}
@@ -13150,6 +13166,60 @@ reader.readAsText(file);
     hfLabel();
     refreshVoiceLock();
     setInterval(function(){ refreshVoiceLock(); hfTryRestore(); }, 1000); // plan can change after sign-in / email verification
+  })();
+
+  /* Floating voice orb: a small copy of the voice orb that stays in the corner while you scroll the knobs, so voice is always one tap away.
+     It only shows while the real orb is off screen, tapping it just taps the real one (same plan lock, same listening), and it mirrors
+     the real orb's state and the status line. */
+  (function(){
+    var row = document.getElementById("voice-row");
+    var real = document.getElementById("voice-btn");
+    var statusEl = document.getElementById("voice-status");
+    var realOrb = real && real.querySelector(".gem-orb");
+    if (!row || !real || !statusEl || !realOrb || !("IntersectionObserver" in window)) return;
+    var wrap = document.createElement("div");
+    wrap.className = "voice-fab-wrap"; wrap.id = "voice-fab-wrap"; wrap.hidden = true;
+    var bubble = document.createElement("div");
+    bubble.className = "voice-fab-say"; bubble.hidden = true; bubble.setAttribute("aria-hidden", "true");
+    var fab = document.createElement("button");
+    fab.type = "button"; fab.className = "voice-fab"; fab.id = "voice-fab";
+    // the copy gets its own gradient ids so the two orbs never share them
+    var holder = document.createElement("span");
+    holder.innerHTML = realOrb.outerHTML.replace(/id="(go-[a-z0-9]+)"/g, 'id="$1-f"').replace(/url\(#(go-[a-z0-9]+)\)/g, 'url(#$1-f)');
+    fab.appendChild(holder.firstChild);
+    wrap.appendChild(bubble); wrap.appendChild(fab);
+    document.body.appendChild(wrap);
+
+    var offscreen = false;
+    function sync(){ wrap.hidden = !(offscreen && !row.hidden && real.getClientRects().length > 0); }
+    new IntersectionObserver(function(entries){
+      offscreen = !entries[entries.length - 1].isIntersecting; // covers scrolled away and not displayed
+      sync();
+    }, {threshold: 0}).observe(real);
+
+    function mirror(){
+      fab.classList.toggle("listening", real.classList.contains("listening"));
+      fab.classList.toggle("locked", real.classList.contains("locked"));
+      fab.setAttribute("aria-pressed", real.getAttribute("aria-pressed") || "false");
+      fab.setAttribute("aria-label", real.getAttribute("aria-label") || "Voice");
+      fab.title = real.title || "";
+    }
+    new MutationObserver(mirror).observe(real, {attributes: true, attributeFilter: ["class", "aria-pressed", "aria-label", "title"]});
+    mirror();
+
+    var bubbleT;
+    function mirrorSay(){
+      var t = (statusEl.textContent || "").trim();
+      bubble.textContent = t;
+      bubble.className = "voice-fab-say" + (statusEl.classList.contains("warn") ? " warn" : statusEl.classList.contains("ok") ? " ok" : "");
+      bubble.hidden = !t;
+      clearTimeout(bubbleT);
+      if (t && !statusEl.classList.contains("live")) bubbleT = setTimeout(function(){ bubble.hidden = true; }, 5000);
+    }
+    new MutationObserver(mirrorSay).observe(statusEl, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"]});
+
+    fab.addEventListener("click", function(){ real.click(); });
+    setInterval(sync, 1500); // the controls can be shown or hidden by other parts of the app
   })();
 
   btnExport.addEventListener("click", function(){
