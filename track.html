@@ -210,6 +210,10 @@
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); });
   }
   function blocked(title, msg, linkText, href) {
+    // Inside the Android app, never point people at plans or prices.
+    if (/GemstarApp/.test(navigator.userAgent) || (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform())) {
+      if (href === "/#pricing") { title = "Collab isn't available on this account"; msg = "Collab is available to Gemstar members. Sign in with your member email in Gemstar, then come back."; linkText = "Back to Gemstar"; href = "/"; }
+    }
     $("b-title").textContent = title; $("b-msg").textContent = msg;
     $("b-link").textContent = linkText || "Open Gemstar"; $("b-link").setAttribute("href", href || "/");
     show("v-blocked");
