@@ -26,6 +26,7 @@
 
 const crypto = require("crypto");
 const C = require("./_lib/common");
+const G = require("./_lib/googleplay");
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days — long-lived access token
 const CODE_TTL_SECONDS = 60 * 10;            // 10 minutes — one-time code window
@@ -158,6 +159,18 @@ module.exports = async (req, res) => {
     return;
   }
 
+  // The Android app confirms a Google Play purchase here. It lives in this
+  // function (not its own /api file) to stay inside Vercel Hobby's 12-function limit.
+  if (body.purchaseToken) {
+    try {
+      const r = await G.verifyAndStore(email, String(body.purchaseToken));
+      res.status(r.ok ? 200 : 400).json(r);
+    } catch (err) {
+      res.status(500).json({ ok: false, reason: "lookup-failed" });
+    }
+    return;
+  }
+
   const secretKey = process.env.STRIPE_SECRET_KEY;
   const tokenSecret = process.env.ACCESS_TOKEN_SECRET;
   if (!secretKey || !tokenSecret) {
@@ -177,7 +190,12 @@ module.exports = async (req, res) => {
     // 0. A plan bought outside Stripe (App Store / Google Play / manual comp)
     //    counts exactly like a website subscription -- same email, same tiers.
     //    Looked up first; the highest tier across both sources wins below.
-    const store = await C.getStoreEntitlement(email);
+    let store = await C.getStoreEntitlement(email);
+    // A Google Play plan that has lapsed or is about to is re-checked with
+    // Google first, so renewals keep access and cancellations end it.
+    if ((!store || store.source === "google") && await G.refreshForEmail(email)) {
+      store = (await C.getStoreEntitlement(email)) || store;
+    }
 
     // 1. Find Stripe customer(s) by email
     const custResp = await fetch(
