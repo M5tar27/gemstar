@@ -26,6 +26,7 @@
 
 const crypto = require("crypto");
 const C = require("./_lib/common");
+const G = require("./_lib/googleplay");
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days — long-lived access token
 const CODE_TTL_SECONDS = 60 * 10;            // 10 minutes — one-time code window
@@ -177,7 +178,12 @@ module.exports = async (req, res) => {
     // 0. A plan bought outside Stripe (App Store / Google Play / manual comp)
     //    counts exactly like a website subscription -- same email, same tiers.
     //    Looked up first; the highest tier across both sources wins below.
-    const store = await C.getStoreEntitlement(email);
+    let store = await C.getStoreEntitlement(email);
+    // A Google Play plan that has lapsed or is about to is re-checked with
+    // Google first, so renewals keep access and cancellations end it.
+    if ((!store || store.source === "google") && await G.refreshForEmail(email)) {
+      store = (await C.getStoreEntitlement(email)) || store;
+    }
 
     // 1. Find Stripe customer(s) by email
     const custResp = await fetch(
