@@ -159,6 +159,18 @@ module.exports = async (req, res) => {
     return;
   }
 
+  // The Android app confirms a Google Play purchase here. It lives in this
+  // function (not its own /api file) to stay inside Vercel Hobby's 12-function limit.
+  if (body.purchaseToken) {
+    try {
+      const r = await G.verifyAndStore(email, String(body.purchaseToken));
+      res.status(r.ok ? 200 : 400).json(r);
+    } catch (err) {
+      res.status(500).json({ ok: false, reason: "lookup-failed" });
+    }
+    return;
+  }
+
   const secretKey = process.env.STRIPE_SECRET_KEY;
   const tokenSecret = process.env.ACCESS_TOKEN_SECRET;
   if (!secretKey || !tokenSecret) {
