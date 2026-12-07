@@ -746,7 +746,7 @@
   }
   api("my-tracks").then(function (res) {
     if (res.status === 401) { blocked("Verify your plan first", "Open Gemstar and enter your subscriber email so this browser knows who you are, then come back."); return; }
-    if (res.status === 403) { blocked("Collab needs a paid plan", "Inviting friends to record on your tracks comes with every paid plan: 3 invites a month on Starter ($19), 15 on Mix ($49), 100 on Unlimited ($99).", "See plans", "/#pricing"); return; }
+    if (res.status === 403) { blocked("Collab needs a paid plan", "Inviting friends to record on your tracks comes with every paid plan: 3 invites a month on Starter ($19.99), 15 on Mix ($49.99), 100 on Unlimited ($99.99).", "See plans", "/#pricing"); return; }
     if (!res.ok) throw new Error(res.d.error);
     var id = new URLSearchParams(location.search).get("id");
     if (id) return loadTrack(id);
