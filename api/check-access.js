@@ -166,7 +166,8 @@ module.exports = async (req, res) => {
       const r = await G.verifyAndStore(email, String(body.purchaseToken));
       res.status(r.ok ? 200 : 400).json(r);
     } catch (err) {
-      res.status(500).json({ ok: false, reason: "lookup-failed" });
+      console.error("google-play verify failed:", err && err.message);
+      res.status(500).json({ ok: false, reason: "lookup-failed", detail: String((err && err.message) || "").slice(0, 80) });
     }
     return;
   }
