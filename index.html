@@ -605,9 +605,9 @@
   /* The one obvious Cut button, sitting right on the highlighted part. */
   .wf-cut-float{
     position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:3;
-    font:inherit; font-weight:700; font-size:0.9rem; letter-spacing:0.02em;
-    color:#0A0A12; background:var(--danger); border:2px solid #fff; border-radius:999px;
-    padding:8px 18px; min-height:40px; cursor:pointer; white-space:nowrap;
+    font:inherit; font-weight:700; font-size:0.74rem; letter-spacing:0.02em;
+    color:#0A0A12; background:var(--danger); border:1px solid #fff; border-radius:999px;
+    padding:3px 11px; min-height:26px; cursor:pointer; white-space:nowrap;
     box-shadow:0 2px 14px rgba(0,0,0,0.6), 0 0 14px rgba(255,92,122,0.6);
   }
   .wf-cut-float:hover{background:#ff3a5e;}
@@ -728,14 +728,14 @@
     box-shadow:0 0 8px var(--gem); pointer-events:none; z-index:4;
   }
   .row-cut-float{
-    position:absolute; z-index:7; transform:translateX(-50%); min-height:34px; padding:6px 14px;
+    position:absolute; z-index:7; transform:translateX(-50%); min-height:24px; padding:2px 10px;
     background:var(--danger); border:1px solid var(--danger); color:#0A0A12; font-weight:700;
-    font-size:0.85rem; border-radius:8px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.5);
+    font-size:0.7rem; border-radius:6px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.5);
   }
   .row-copy-float{
-    position:absolute; z-index:7; transform:translateX(-50%); min-height:28px; padding:4px 12px;
+    position:absolute; z-index:7; transform:translateX(-50%); min-height:22px; padding:2px 9px;
     background:var(--cyan); border:1px solid var(--cyan); color:#0A0A12; font-weight:700;
-    font-size:0.8rem; border-radius:8px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.5);
+    font-size:0.66rem; border-radius:6px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.5);
   }
   .btn-paste-here{color:var(--cyan); border-color:var(--cyan);}
   .all-vocals-row .row-controls .trk-nudge{color:var(--ink-dim);}
@@ -2759,11 +2759,11 @@ calibrateSyncTapBtn:"TAP",
       cleanHint:"Mutes the dead air between phrases (hiss, room noise, stray breaths) on every vocal, without moving anything in time.",
       cleanDone:"Silenced {pct}% dead air across {n} track(s). Timing stays locked to your beat.",
       cleanNone:"No dead air long enough to clean up. Your vocals were already tight.",
-      cutHint:"Drag across the waveform to highlight what you want to cut, then tap Cut. Drag the grips on either end to fine-tune. The highlighted part is removed and the rest of this vocal closes up.",
-      cutSelectedLabel:"{dur}s highlighted — tap ✂ Cut to remove it",
+      cutHint:"Drag across the waveform to highlight what you want to cut, then tap Cut. Drag the grips on either end to fine-tune. The highlighted part goes silent and everything else stays exactly in time with the beat.",
+      cutSelectedLabel:"{dur}s highlighted — tap ✂ Cut to silence it",
       copyBtn:"⧉ Copy", pasteBtn:"📋 Paste at {time}", pasteAria:"Paste the copied vocal section at {time} on a new track", copiedToast:"Copied {dur}s — move the playhead where you want it, then tap Paste", pastedToast:'Pasted as new track "{name}"', pasteTrackName:"Paste {time}", pasteNeedsTrack:"Nothing to paste yet — highlight a vocal section and tap Copy first.",
       cutBtn:"✂ Cut", cutClearBtn:"✕ Clear", cutUndoBtn:"↺ Undo Cut",
-      cutDoneToast:'"{name}": section removed',
+      cutDoneToast:'"{name}": section cut — everything else stays in time',
       cutAllWarn:"That would remove the whole take -- highlight just the part you want gone.",
       moveDoneToast:'"{name}": section moved',
       tuneKeyLabel:"Auto-Tune Key", tuneChromatic:"Chromatic (all notes)", scaleMajor:"Major", scaleMinor:"Minor",
@@ -3035,11 +3035,11 @@ calibrateSyncTapBtn:"TOCAR",
       cleanHint:"Silencia el aire muerto entre frases (siseo, ruido de cuarto, respiraciones) en cada voz, sin mover nada en el tiempo.",
       cleanDone:"Se silenció {pct}% de aire muerto en {n} pista(s). El tiempo sigue alineado con tu beat.",
       cleanNone:"No hay silencios lo bastante largos para limpiar. Tus voces ya estaban limpias.",
-      cutHint:"Arrastra sobre la onda para resaltar lo que quieres cortar y toca Cortar. Arrastra los agarres de los extremos para ajustar. La parte resaltada se elimina y el resto de esta voz se cierra.",
-      cutSelectedLabel:"{dur}s resaltados — toca ✂ Cortar para eliminarlo",
+      cutHint:"Arrastra sobre la onda para resaltar lo que quieres cortar y toca Cortar. Arrastra los agarres de los extremos para ajustar. La parte resaltada queda en silencio y todo lo demás sigue exactamente a tiempo con el beat.",
+      cutSelectedLabel:"{dur}s resaltados — toca ✂ Cortar para silenciarlo",
       copyBtn:"⧉ Copiar", pasteBtn:"📋 Pegar en {time}", pasteAria:"Pegar la sección de voz copiada en {time} en una pista nueva", copiedToast:"Copiado {dur}s — mueve el cursor adonde la quieras y toca Pegar", pastedToast:'Pegado como pista nueva "{name}"', pasteTrackName:"Pegado {time}", pasteNeedsTrack:"Aún no hay nada que pegar — resalta una sección de voz y toca Copiar primero.",
       cutBtn:"✂ Cortar", cutClearBtn:"✕ Borrar", cutUndoBtn:"↺ Deshacer corte",
-      cutDoneToast:'"{name}": sección eliminada',
+      cutDoneToast:'"{name}": sección cortada — todo lo demás sigue a tiempo',
       cutAllWarn:"Eso eliminaría toda la toma -- resalta solo la parte que quieres quitar.",
       moveDoneToast:'"{name}": sección movida',
       tuneKeyLabel:"Tono del Auto-Tune", tuneChromatic:"Cromático (todas las notas)", scaleMajor:"Mayor", scaleMinor:"Menor",
@@ -5993,13 +5993,14 @@ registerProcessor('gemstar-analysis-tap', GemstarAnalysisTapProcessor);
   // Shared by "Change File" and "Remove" (when there's no other track to
   // promote to lead) -- both land back at the same empty upload/record
   // picker a fresh session starts from.
-  function resetToDropzone(){
+  function resetToDropzone(keepBeat){
     stopPlayback();
-    playerBlock.hidden = true;
+    var keep = keepBeat === true && !!beatBuffer;   // removing the last vocal must not make the beat disappear
+    if (!keep) playerBlock.hidden = true;
     if (inputModeRow) inputModeRow.hidden = false;
     setInputMode("record", true);   // back to record-first
     fileInput.value = "";
-    if (typeof miniTransportEl !== "undefined" && miniTransportEl) miniTransportEl.hidden = true;
+    if (!keep && typeof miniTransportEl !== "undefined" && miniTransportEl) miniTransportEl.hidden = true;
   }
   document.getElementById("btn-change").addEventListener("click", resetToDropzone);
 
@@ -8130,7 +8131,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.clear();
       leadValues = Object.assign({}, DEFAULT_VALUES);
       if (editTarget === "lead") values = leadValues;
       if (leadVocalLevelSlider) leadVocalLevelSlider.value = "100";
-      resetToDropzone();
+      resetToDropzone(true);
       afterVocalSetChanged();
       showUndoToast(STR[lang].trackRemovedToast.replace("{name}", removedName), function(){
         applyLeadSnapshot(leadSnap);
@@ -8640,7 +8641,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
             mid = Math.max(half + 4, Math.min(wr.width - half - 4, mid));
             rowCutFloatEl.style.left = mid + "px";
             rowCutFloatEl.style.top = Math.max(0, rr.top - wr.top + 6) + "px";
-            if (rowCopyFloatEl){ rowCopyFloatEl.style.left = mid + "px"; rowCopyFloatEl.style.top = Math.max(0, rr.top - wr.top + 44) + "px"; }
+            if (rowCopyFloatEl){ rowCopyFloatEl.style.left = mid + "px"; rowCopyFloatEl.style.top = Math.max(0, rr.top - wr.top + 34) + "px"; }
             showCut = true;
           }
         }
@@ -8886,6 +8887,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
             var range = Math.min(trackZoomIdx > 0 ? TRACK_ZOOM_LEVELS[trackZoomIdx] : NUDGE_DRAG_RANGE_SEC, NUDGE_DRAG_RANGE_SEC);
             trk.nudgeSec = clampNudge(press.nudge + (dx / rw) * range);
             redrawThis(); updateNudgeTitle();
+            if (isPlaying){ var liveNow = Date.now(); if (liveNow - (press.lastLive || 0) > 90){ press.lastLive = liveNow; retimeTrackLive(trk); } }   // hear it move while you drag
             if (tlTimeEl){ var nms = Math.round(trackNudgeSec(trk) * 1000); tlTimeEl.textContent = "Vocal timing: " + (nms > 0 ? "+" : "") + nms + " ms"; }
           } else if (press.mode === "pan"){
             trackZoomCenter = press.center - (dx / rw) * TRACK_ZOOM_LEVELS[trackZoomIdx];
@@ -14830,7 +14832,7 @@ return {onBeat:onBeat, clear:clear, render:render};
     var a = Math.max(0, Math.min(cutSelStart, cutSelEnd));
     var b = Math.min(buf.duration, Math.max(cutSelStart, cutSelEnd));
     if (b - a < MIN_CUT_SEC) return;
-    var cutBuf = removeRegion(buf, a, b);
+    var cutBuf = silenceRegion(buf, a, b);   // leaves a silent gap: nothing after the cut moves, so everything stays in time with the beat
     if (!cutBuf){ if (wfCutLabelEl) wfCutLabelEl.textContent = STR[lang].cutAllWarn; return; }
     var wasPlaying = isPlaying;
     if (wasPlaying) stopPlayback();
