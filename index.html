@@ -1483,6 +1483,14 @@
   .voice-status.live{color:var(--ink);} .voice-status.ok{color:var(--ok);} .voice-status.warn{color:var(--danger);}
   .voice-undo{padding:8px 14px; min-height:36px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink); font-size:0.8rem; cursor:pointer;}
   .voice-hint{flex-basis:100%; margin:0; font-size:0.74rem; color:var(--ink-dim); line-height:1.5;}
+  .voice-help-btn{padding:6px 12px; min-height:32px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-muted); font-size:0.76rem; cursor:pointer;}
+  .voice-help{flex-basis:100%; margin:0; padding:12px 14px; border-radius:12px; border:1px solid var(--line-strong); background:var(--bg-panel); font-size:0.82rem; line-height:1.5; color:var(--ink);}
+  .voice-help[hidden]{display:none;}
+  .voice-help b{display:block; margin-bottom:6px; font-family:var(--font-display); font-size:0.88rem;}
+  .voice-help ul{margin:0; padding-left:18px;} .voice-help li{margin:3px 0; color:var(--ink-muted);}
+  .voice-hf.nudge{border-color:var(--cyan); color:var(--cyan); animation:hfNudge 1.6s ease-out 3;}
+  @keyframes hfNudge{from{box-shadow:0 0 0 0 rgba(0,245,255,0.55);} to{box-shadow:0 0 0 12px rgba(0,245,255,0);}}
+  @media (prefers-reduced-motion:reduce){ .voice-hf.nudge{animation:none;} }
 
   .gate-card{
     max-width:360px; width:100%; background:var(--bg-panel); border:1px solid var(--line-strong);
@@ -2243,6 +2251,8 @@
       <span class="voice-status" id="voice-status" role="status" aria-live="polite"></span>
       <button type="button" class="voice-undo" id="voice-undo" hidden data-i18n="voiceUndoBtn">Undo</button>
       <p class="voice-hint" data-i18n="voiceHint">Tap once and talk &mdash; it stops by itself when you stop. Try &ldquo;more Jewels&rdquo;, &ldquo;set M5tar to 70&rdquo;, &ldquo;bass off&rdquo;, &ldquo;play&rdquo; or &ldquo;undo&rdquo;. Headphones help it hear only you. <strong>Or switch on &ldquo;Hey Gemstar&rdquo;</strong> (beta) and just say &ldquo;Hey Gemstar, more Jewels&rdquo; &mdash; no tapping. It stays on next time you open Gemstar.</p>
+      <button type="button" class="voice-help-btn" id="voice-help-btn" aria-expanded="false" aria-controls="voice-help" data-i18n="voiceHelpBtn">What can I say?</button>
+      <div class="voice-help" id="voice-help" hidden></div>
     </div>
     <div class="knob-grid" id="knob-grid"><!-- knobs injected by JS --></div>
     <div class="tune-key-row" id="tune-key-row">
@@ -2729,6 +2739,10 @@ calibrateSyncTapBtn:"TAP",
       voiceHint:"Tap once and talk — it stops by itself when you stop. Try “more Jewels”, “set M5tar to 70”, “bass off”, “play” or “undo”. Headphones help it hear only you. Or switch on “Hey Gemstar” (beta) and just say “Hey Gemstar, more Jewels” — no tapping. It stays on next time you open Gemstar.",
       voiceTip:"Voice commands — tap, then just say what you want and Gemstar does it: “more Jewels”, “set M5tar to 70”, “bass off”, “play”, “from the top”, “before” or “after”, “undo”. It stops listening by itself when you stop talking. Mix and Unlimited plans.",
       voiceHfTip:"Hey Gemstar — switch this on, then just say “Hey Gemstar, more Jewels” (or say “Hey Gemstar” and then your command) with no tapping. It only listens while this tab is open, pauses while you record, and works best with headphones.",
+      voiceHelpBtn:"What can I say?", voiceHelpTitle:"Things you can say", voiceHelpSay:"Here\u2019s what you can say",
+      voiceHelpList:"Turn a knob: \u201Cmore Jewels\u201D, \u201Cless bass\u201D, \u201Ca little more M5tar\u201D|An exact amount: \u201Cset M5tar to 70\u201D, \u201Cbass 40\u201D|Off or all the way: \u201CJewels off\u201D, \u201Cbass all the way up\u201D|Change the feel: \u201Cbrighter\u201D, \u201Cwarmer\u201D, \u201Cpunchier\u201D, \u201Cwider\u201D|Several at once: \u201Cmore Jewels and less bass\u201D|Playback: \u201Cplay\u201D, \u201Cpause\u201D, \u201Cfrom the top\u201D|Compare: \u201Cbefore\u201D (no effects), \u201Cafter\u201D, \u201Ccompare\u201D|Fix a mistake: \u201Cundo\u201D, \u201Creset everything\u201D|With hands-free on, start with \u201CHey Gemstar\u201D, e.g. \u201CHey Gemstar, more Jewels\u201D",
+      voiceKnobOnly:"Heard \u201C{k}\u201D \u2014 try \u201Cmore {k}\u201D, \u201Cless {k}\u201D or \u201Cset {k} to 50\u201D.", voiceSayHelp:"Say \u201Chelp\u201D to see what works.",
+      voiceHfNudge:"Tip: switch on \u201CHey Gemstar\u201D and you can skip the tapping.",
       voiceHfOff:"Hey Gemstar: off", voiceHfOn:"Hey Gemstar: on", voiceHfListening:"Listening for “Hey Gemstar” — try “Hey Gemstar, more Jewels”", voiceHfYes:"Yes? Say a command…", voiceHfPaused:"Hands-free paused while you record",
       voiceListening:"Listening… say a command", voiceNone:"Didn't hear anything. Tap and try again.", voiceUnknown:"Didn't catch a command in", voiceTry:"Try “more Jewels” or “set M5tar to 70”.",
       voiceLocked:"is locked on your plan", voiceBusyRec:"Finish your recording first, then use voice.", voiceDenied:"Allow the microphone and speech recognition for this site, then tap again.",
@@ -3001,6 +3015,10 @@ calibrateSyncTapBtn:"TOCAR",
       voiceHint:"Toca una vez y habla — se detiene solo cuando terminas. Prueba “más Jewels”, “pon M5tar en 70”, “bajo apagado”, “reproducir” o “deshacer”. Con audífonos te escucha solo a ti. O activa “Hey Gemstar” (beta) y di “Hey Gemstar, más Jewels”, sin tocar nada. Se queda activado la próxima vez que abras Gemstar.",
       voiceTip:"Comandos de voz — toca y di lo que quieres y Gemstar lo hace: “más Jewels”, “pon M5tar en 70”, “bajo apagado”, “reproducir”, “desde el principio”, “antes” o “después”, “deshacer”. Deja de escuchar solo cuando terminas de hablar. Planes Mix y Unlimited.",
       voiceHfTip:"Hey Gemstar — actívalo y di “Hey Gemstar, más Jewels” (o di “Hey Gemstar” y luego tu comando) sin tocar nada. Solo escucha mientras esta pestaña está abierta, se pausa mientras grabas y funciona mejor con audífonos.",
+      voiceHelpBtn:"\u00BFQu\u00E9 puedo decir?", voiceHelpTitle:"Cosas que puedes decir", voiceHelpSay:"Esto puedes decir",
+      voiceHelpList:"Mueve una perilla: \u201Cm\u00E1s Jewels\u201D, \u201Cmenos bajo\u201D, \u201Cun poco m\u00E1s M5tar\u201D|Cantidad exacta: \u201Cpon M5tar en 70\u201D, \u201Cbajo 40\u201D|Apagar o al m\u00E1ximo: \u201CJewels apagado\u201D, \u201Cbajo al m\u00E1ximo\u201D|Varias a la vez: \u201Cm\u00E1s Jewels y menos bajo\u201D|Reproducci\u00F3n: \u201Creproducir\u201D, \u201Cpausa\u201D, \u201Cdesde el principio\u201D|Comparar: \u201Cantes\u201D, \u201Cdespu\u00E9s\u201D, \u201Ccomparar\u201D|Corregir: \u201Cdeshacer\u201D, \u201Crestablecer todo\u201D|Con manos libres, empieza con \u201CHey Gemstar\u201D, por ejemplo \u201CHey Gemstar, m\u00E1s Jewels\u201D",
+      voiceKnobOnly:"Escuch\u00E9 \u201C{k}\u201D \u2014 prueba \u201Cm\u00E1s {k}\u201D, \u201Cmenos {k}\u201D o \u201Cpon {k} en 50\u201D.", voiceSayHelp:"Di \u201Cayuda\u201D para ver qu\u00E9 funciona.",
+      voiceHfNudge:"Consejo: activa \u201CHey Gemstar\u201D y no tendr\u00E1s que tocar nada.",
       voiceHfOff:"Hey Gemstar: apagado", voiceHfOn:"Hey Gemstar: activado", voiceHfListening:"Escuchando “Hey Gemstar” — prueba “Hey Gemstar, más Jewels”", voiceHfYes:"¿Sí? Di un comando…", voiceHfPaused:"Manos libres en pausa mientras grabas",
       voiceListening:"Escuchando… di un comando", voiceNone:"No escuché nada. Toca e inténtalo de nuevo.", voiceUnknown:"No entendí un comando en", voiceTry:"Prueba “más Jewels” o “pon M5tar en 70”.",
       voiceLocked:"está bloqueada en tu plan", voiceBusyRec:"Termina tu grabación primero y luego usa la voz.", voiceDenied:"Permite el micrófono y el reconocimiento de voz para este sitio y toca de nuevo.",
@@ -12770,9 +12788,9 @@ reader.readAsText(file);
       ["jewels",   /\b(jewels?|jules|julz|joules?|juels)\b/],
       ["humanize", /\b(humani[sz]e|humani[sz]ar|human)\b/],
       ["tune",     /\b(auto ?tune|tuning|tune|speed|pitch|afinacion|afinar|velocidad)\b/],
-      ["punch",    /\b(punch|pegada)\b/],
-      ["bass",     /\b(bass|bajos?)\b/],
-      ["highs",    /\b(highs?|high end|treble|air|agudos?)\b/],
+      ["punch",    /\b(punch|punchy|pegada)\b/],
+      ["bass",     /\b(bass|bajos?|low end|warmth|warm)\b/],
+      ["highs",    /\b(highs?|high end|treble|air|agudos?|bright|brightness|crisp|sparkle|airy)\b/],
       ["smooth",   /\b(smooth|smoothing|smoothness|suave|suavizar)\b/],
       ["space",    /\b(space|reverb|room|espacio|reverberacion)\b/],
       ["wide",     /\b(wide|width|stereo|amplio|ancho)\b/],
@@ -12780,8 +12798,8 @@ reader.readAsText(file);
       ["delay",    /\b(delay|echo|retardo|eco)\b/],
       ["voice",    /\b(voice|vocal|vocals|voz)\b/]
     ];
-    var RE_UP = /\b(up|more|increase|raise|higher|boost|add|bump|sube|subir|mas|aumenta|aumentar|incrementa|incrementar)\b/;
-    var RE_DOWN = /\b(down|less|decrease|lower|reduce|cut|drop|back off|baja|bajar|menos|disminuye|disminuir|reduce|quita)\b/;
+    var RE_UP = /\b(up|more|increase|raise|higher|boost|add|bump|louder|stronger|crank|pump|sube|subir|mas|aumenta|aumentar|incrementa|incrementar)\b/;
+    var RE_DOWN = /\b(down|less|decrease|lower|reduce|cut|drop|back off|quieter|softer|weaker|ease off|pull back|dial back|tone down|baja|bajar|menos|disminuye|disminuir|reduce|quita)\b/;
     var RE_OFF = /\b(off|zero|none|apaga|apagar|apagado|cero|sin)\b/;
     var RE_MAX = /\b(max|maximum|full|all the way|maximo|todo)\b/;
     var RE_HALF = /\b(half|middle|medium|mitad|medio)\b/;
@@ -12836,10 +12854,30 @@ reader.readAsText(file);
       return fuzzyKnob(clause);
     }
 
+    var DIR_KNOB = [
+      [/\b(brighter|crisper|airier|sparklier|clearer)\b/, "highs", 1],
+      [/\b(darker|duller|mellower)\b/, "highs", -1],
+      [/\b(warmer|fuller|thicker|boomier|deeper|heavier)\b/, "bass", 1],
+      [/\b(thinner|leaner)\b/, "bass", -1],
+      [/\b(punchier|snappier|harder)\b/, "punch", 1],
+      [/\b(wider|bigger|broader)\b/, "wide", 1],
+      [/\b(narrower|tighter)\b/, "wide", -1],
+      [/\b(smoother|silkier)\b/, "smooth", 1],
+      [/\b(roomier|spacier)\b/, "space", 1],
+      [/\b(drier)\b/, "space", -1]
+    ];
     var ctxKnob = null, ctxAt = 0;
     function parseClause(clause){
       clause = clause.trim(); if (!clause) return null;
       var k = findKnob(clause), rest = k ? k.rest : clause, id = k ? k.id : null;
+      if (!/\b\d{1,3}\b/.test(clause)){
+        for (var di = 0; di < DIR_KNOB.length; di++){
+          if (DIR_KNOB[di][0].test(clause)){
+            var dstep = RE_LITTLE.test(clause) ? 5 : RE_LOT.test(clause) ? 25 : 10;
+            return {id: id || DIR_KNOB[di][1], mode:"nudge", d: DIR_KNOB[di][2] * dstep};
+          }
+        }
+      }
       if (!id && ctxKnob && Date.now() - ctxAt < 45000 && (RE_UP.test(rest) || RE_DOWN.test(rest) || RE_OFF.test(rest))) id = ctxKnob;
       if (!id) return null;
       var num = /\b(\d{1,3})\b/.exec(rest);
@@ -12861,6 +12899,7 @@ reader.readAsText(file);
       var t = norm(text);
       if (!t) return null;
       if (/\b(undo|go back|revert|deshacer|deshaz)\b/.test(t)) return {kind:"undo"};
+      if (t.split(" ").length <= 6 && /\b(help|what can i say|what do i say|show commands|commands|ayuda|que puedo decir|comandos)\b/.test(t)) return {kind:"help"};
       if (/\b(reset (everything|all|it all)|clear (everything|all)|restablece(r)? todo|reinicia(r)? todo)\b/.test(t)) return {kind:"resetall"};
       // transport / A-B phrases first, unless a real knob is named ("my vocal" alone doesn't count as the Voice knob)
       var fk = findKnob(t);
@@ -12906,8 +12945,31 @@ reader.readAsText(file);
       if (!undoStack.length) undoBtn.hidden = true;
       say(T("voiceUndone", "Undone") + (changed.length ? ": " + changed.join(", ") : "."), "ok");
     }
+    var helpBox = document.getElementById("voice-help"), helpBtn = document.getElementById("voice-help-btn"), missCount = 0;
+    function showHelp(on){
+      if (!helpBox) return;
+      if (on){
+        var items = T("voiceHelpList", "").split("|"), h = "<b></b><ul></ul>";
+        helpBox.innerHTML = h;
+        helpBox.firstChild.textContent = T("voiceHelpTitle", "Things you can say");
+        var ul = helpBox.lastChild;
+        items.forEach(function(s){ if (!s) return; var li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+      }
+      helpBox.hidden = !on;
+      if (helpBtn) helpBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    if (helpBtn) helpBtn.addEventListener("click", function(){ showHelp(helpBox.hidden); });
     function run(cmd, heard){
-      if (!cmd){ say(T("voiceUnknown", "Didn't catch a command in") + " “" + heard + "”. " + T("voiceTry", "Try “more Jewels” or “set M5tar to 70”."), "warn"); return false; }
+      if (!cmd){
+        missCount++;
+        var hk = findKnob(norm(heard));
+        if (hk) say(T("voiceKnobOnly", "Heard “{k}” — try “more {k}”, “less {k}” or “set {k} to 50”.").replace(/\{k\}/g, label(hk.id)), "warn");
+        else say(T("voiceUnknown", "Didn't catch a command in") + " “" + heard + "”. " + T("voiceTry", "Try “more Jewels” or “set M5tar to 70”.") + " " + T("voiceSayHelp", "Say “help” to see what works."), "warn");
+        if (missCount >= 2) showHelp(true);   // second miss in a row: just show the list
+        return false;
+      }
+      missCount = 0;
+      if (cmd.kind === "help"){ showHelp(true); say(T("voiceHelpSay", "Here’s what you can say"), "ok"); return true; }
       if (cmd.kind === "undo"){ undo(); return true; }
       if (cmd.kind === "play"){ if (!isPlaying) btnPlay.click(); say("▶ " + T("play", "Play").replace(/^▶\s*/, ""), "ok"); return true; }
       if (cmd.kind === "stop"){ if (isPlaying) btnPlay.click(); say("⏸ " + T("pause", "Pause").replace(/^⏸\s*/, ""), "ok"); return true; }
@@ -12979,7 +13041,16 @@ reader.readAsText(file);
       if (!alts.length){ say(T("voiceNone", "Didn't hear anything. Tap and try again."), "warn"); return; }
       var cmd = null, heard = alts[0];
       for (var i = 0; i < alts.length && !cmd; i++){ cmd = parse(alts[i]); if (cmd) heard = alts[i]; }
-      run(cmd, heard);
+      var okRun = run(cmd, heard);
+      // first time a voice command works and hands-free was never chosen: point at the Hey Gemstar switch once
+      if (okRun && cmd && cmd.kind !== "help"){
+        try {
+          if (!localStorage.getItem("gemstar_hey_gemstar") && !localStorage.getItem("gemstar_hf_nudged") && !hfOn){
+            localStorage.setItem("gemstar_hf_nudged", "1");
+            setTimeout(function(){ if (!hfOn){ say(T("voiceHfNudge", "Tip: switch on “Hey Gemstar” and you can skip the tapping."), "live"); hfBtn.classList.add("nudge"); } }, 2600);
+          }
+        } catch(e){}
+      }
     }
     function start(){
       if (listening){ try { rec.stop(); } catch(e){} return; } // tap again = done talking
@@ -13060,8 +13131,28 @@ reader.readAsText(file);
        sends the audio through the browser's speech service while it is on, and works best with headphones
        (a beat playing through speakers can confuse any voice listener). Off every time the page loads. */
     var hfBtn = document.getElementById("voice-hf");
+    var hfUserStarted = false;
     var hfOn = false, hfRec = null, hfArmedUntil = 0, hfRestart = 0, hfPaused = false, hfFails = 0, hfLastStart = 0;
-    var WAKE = /^(?:hey |hay |hi |ok |okay |yo |a |hey a )?(?:[gj][eaiy]m[ ']?s? ?(?:stars?|tars?|stones?|start)|gem ?stars?'?s?)\b\s*(.*)$/;
+    /* Speech engines write "Gemstar" many ways ("gem star", "Jim star", "gym star", "gemstone"...). Skip a greeting
+       (hey / ok / hi...), then take the next one to three words glued together and accept them if they sound close
+       to "gemstar" (a typo or two away; stricter when there was no greeting so normal talk doesn't wake it). */
+    var GREET = {hey:1,hay:1,hi:1,hello:1,ok:1,okay:1,yo:1,a:1,he:1,hate:1,eh:1,hei:1,hy:1,hej:1};
+    var WAKE_ALIASES = ["gemstone","gemstones","gemsdar","gemster","jenstar","jamestar","gemsta","gemstars","gemstarr","jemstar","jimstar","jamstar","gymstar","gamestar","gemstart"];
+    function wakeMatch(t){
+      var toks = String(t || "").split(" ").filter(Boolean), i = 0, greeted = false;
+      while (i < toks.length && i < 2 && GREET[toks[i]]){ i++; greeted = true; }
+      for (var n = 1; n <= 3 && i + n <= toks.length; n++){
+        var j = toks.slice(i, i + n).join("");
+        if (j.length < 5) continue;
+        if (WAKE_ALIASES.indexOf(j) >= 0 || editDist(j, "gemstar") <= (greeted ? 2 : 1)) return {rest: toks.slice(i + n).join(" ")};
+      }
+      if (!greeted && toks.length){   // "heygemstar" run together
+        var g = /^(?:hey|hay|hi|ok|okay)(.{5,})$/.exec(toks[0]);
+        if (g && editDist(g[1], "gemstar") <= 2) return {rest: toks.slice(1).join(" ")};
+      }
+      return null;
+    }
+    window.gemstarWakeMatch = wakeMatch; // used by tests
     function hfLabel(){ hfBtn.textContent = T(hfOn ? "voiceHfOn" : "voiceHfOff", hfOn ? "Hey Gemstar: on" : "Hey Gemstar: off"); hfBtn.setAttribute("aria-pressed", hfOn ? "true" : "false"); }
     function hfStop(){
       clearTimeout(hfRestart);
@@ -13081,15 +13172,15 @@ reader.readAsText(file);
       if (on) hfArmTimer = setTimeout(function(){ hfArmVisual(false); }, 6200);
     }
     function hfHandle(text){
-      var t = norm(text), m = WAKE.exec(t), armed = Date.now() < hfArmedUntil;
+      var t = norm(text), m = wakeMatch(t), armed = Date.now() < hfArmedUntil;
       if (!m && !armed) return;
-      var rest = m ? m[1].trim() : t;
+      var rest = m ? m.rest.trim() : t;
       hfArmedUntil = 0;
       if (!rest){ hfArmedUntil = Date.now() + 6000; hfArmVisual(true); say(T("voiceHfYes", "Yes? Say a command\u2026"), "live"); if (navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} } return; }
       hfArmVisual(false);
       var cmd = parse(rest);
       if (cmd){ run(cmd, text); if (navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} } }
-      else if (m){ run(null, text.trim()); }
+      else { run(null, text.trim()); }   // heard the wake word (or was waiting for a command) but couldn't use it: say why
     }
     function hfStart(announce){
       if (!hfOn || hfRec || listening) return;
@@ -13104,7 +13195,7 @@ reader.readAsText(file);
       r.onresult = function(e){
         for (var i = e.resultIndex; i < e.results.length; i++){
           var res = e.results[i], text = res[0].transcript;
-          for (var a = 0; a < res.length; a++){ if (WAKE.test(norm(res[a].transcript))){ text = res[a].transcript; break; } }
+          for (var a = 0; a < res.length; a++){ if (wakeMatch(norm(res[a].transcript))){ text = res[a].transcript; break; } }
           if (res.isFinal){
             clearTimeout(early[i]);
             if (fired[i]) continue;          // already acted on this phrase while you were still finishing it
@@ -13113,7 +13204,7 @@ reader.readAsText(file);
             // Faster: once "Hey Gemstar <command>" is complete and has settled for a moment, run it without waiting for the final result
             (function(idx, txt){
               clearTimeout(early[idx]);
-              var nt = norm(txt), m = WAKE.exec(nt), restT = m ? m[1].trim() : "";
+              var nt = norm(txt), m = wakeMatch(nt), restT = m ? m.rest.trim() : "";
               if (!restT && Date.now() >= hfArmedUntil) return;   // wake word alone: wait for the command
               if (!parse(restT || nt)) return;
               early[idx] = setTimeout(function(){
@@ -13126,7 +13217,11 @@ reader.readAsText(file);
       };
       r.onerror = function(e){
         var code = e && e.error;
-        if (code === "not-allowed" || code === "service-not-allowed"){ hfOn = false; hfStop(); hfLabel(); hfRemember(false); say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
+        if (code === "not-allowed" || code === "service-not-allowed"){
+          hfOn = false; hfStop(); hfLabel();
+          if (hfUserStarted){ hfRemember(false); say(T("voiceDenied", "Allow the microphone and speech recognition for this site, then tap again."), "warn"); }
+          else { hfGestureArmed = false; hfArmGesture(); }   // couldn't start by itself (Safari needs a tap first): resume on your next tap anywhere
+        }
         else if (code === "network"){ hfFails++; if (!noBias && window.SpeechRecognitionPhrase) noBias = true; }
       };
       r.onend = function(){
@@ -13145,22 +13240,37 @@ reader.readAsText(file);
     function hfRemember(v){ try { localStorage.setItem(HF_KEY, v ? "1" : "0"); } catch(e){} }
     hfBtn.addEventListener("click", function(){
       if (voiceLockedNow()){ openTierGate("voice"); return; }
-      hfOn = !hfOn; hfFails = 0; hfPaused = false; hfLabel(); hfRemember(hfOn);
+      hfOn = !hfOn; hfFails = 0; hfPaused = false; hfUserStarted = true; hfBtn.classList.remove("nudge"); hfLabel(); hfRemember(hfOn);
       if (hfOn) hfStart(true); else { hfStop(); hfArmVisual(false); say("", ""); }
     });
     // If "Hey Gemstar" was left on last time, turn it back on once the plan is known and the browser already has
     // microphone permission (never pops a permission prompt by itself; otherwise one tap on the button brings it back).
-    var hfRestorePending = false;
+    var hfRestorePending = false, hfGestureArmed = false;
     try { hfRestorePending = localStorage.getItem(HF_KEY) === "1"; } catch(e){}
+    // Safari (and Chrome when the permission is still "ask") only let speech recognition start from a tap, so when it can't
+    // resume by itself it quietly waits and turns Hey Gemstar back on at your next tap anywhere on the page.
+    function hfArmGesture(){
+      if (hfGestureArmed) return; hfGestureArmed = true;
+      var go = function(ev){
+        document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true);
+        hfGestureArmed = false;
+        if (hfOn || voiceLockedNow() || isMicRecording) return;
+        try { if (localStorage.getItem(HF_KEY) !== "1") return; } catch(e){}
+        if (ev && ev.target && ev.target.closest && ev.target.closest("#voice-hf, #voice-btn, #voice-fab-wrap")) return;
+        hfOn = true; hfFails = 0; hfPaused = false; hfUserStarted = true; hfLabel(); hfStart(true);
+      };
+      document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
+    }
     function hfTryRestore(){
       if (!hfRestorePending || hfOn || voiceLockedNow()) return;
       hfRestorePending = false;
       try {
-        if (!navigator.permissions || !navigator.permissions.query) return;
+        if (!navigator.permissions || !navigator.permissions.query){ hfArmGesture(); return; }
         navigator.permissions.query({name:"microphone"}).then(function(p){
-          if (p.state === "granted" && !hfOn && !isMicRecording){ hfOn = true; hfFails = 0; hfPaused = false; hfLabel(); hfStart(true); }
-        }, function(){});
-      } catch(e){}
+          if (p.state === "granted"){ if (!hfOn && !isMicRecording){ hfUserStarted = false; hfOn = true; hfFails = 0; hfPaused = false; hfLabel(); hfStart(true); } }
+          else if (p.state === "prompt"){ hfArmGesture(); }
+        }, function(){ hfArmGesture(); });
+      } catch(e){ hfArmGesture(); }
     }
     // the tap-to-talk button borrows the microphone, then hands-free picks back up; recording pauses hands-free
     var origSetListening = setListening;
