@@ -1,0 +1,16 @@
+{
+  "name": "gemstar-ios",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

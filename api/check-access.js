@@ -27,6 +27,8 @@
 const crypto = require("crypto");
 const C = require("./_lib/common");
 const G = require("./_lib/googleplay");
+const A = require("./_lib/applestore");
+const D = require("./_lib/deleteaccount");
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days — long-lived access token
 const CODE_TTL_SECONDS = 60 * 10;            // 10 minutes — one-time code window
@@ -153,6 +155,31 @@ module.exports = async (req, res) => {
     }
   }
 
+  // Account deletion: only the signed-in owner, proven by their access token.
+  // (Here for the same 12-function limit.)
+  if (body.deleteAccount === "DELETE") {
+    const who = C.verifyAccessToken(body.token, body.deviceId);
+    const cfg = C.sbConfig();
+    if (!who || !cfg) {
+      res.status(401).json({ ok: false, reason: "sign-in-required" });
+      return;
+    }
+    // Founder logins need no emailed code, so they must not be able to delete data.
+    // The store-review login is allowed, so reviewers can try the button.
+    if (ALLOWLIST.includes(who.email) && who.email !== "playreview@gemstaraudio.com") {
+      res.status(403).json({ ok: false, reason: "protected-account" });
+      return;
+    }
+    try {
+      await D.deleteAccount(cfg, who.email);
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("delete account failed:", err && err.message);
+      res.status(500).json({ ok: false, reason: "delete-failed" });
+    }
+    return;
+  }
+
   const email = (body.email || "").trim().toLowerCase();
   if (!email || !email.includes("@")) {
     res.status(400).json({ access: false, error: "Valid email required" });
@@ -163,10 +190,12 @@ module.exports = async (req, res) => {
   // function (not its own /api file) to stay inside Vercel Hobby's 12-function limit.
   if (body.purchaseToken) {
     try {
-      const r = await G.verifyAndStore(email, String(body.purchaseToken));
+      const token = String(body.purchaseToken);
+      const store = token.startsWith("apple:") ? A : G; // iPhone or Android purchase
+      const r = await store.verifyAndStore(email, token);
       res.status(r.ok ? 200 : 400).json(r);
     } catch (err) {
-      console.error("google-play verify failed:", err && err.message);
+      console.error("store purchase verify failed:", err && err.message);
       res.status(500).json({ ok: false, reason: "lookup-failed", detail: String((err && err.message) || "").slice(0, 80) });
     }
     return;
@@ -195,6 +224,9 @@ module.exports = async (req, res) => {
     // A Google Play plan that has lapsed or is about to is re-checked with
     // Google first, so renewals keep access and cancellations end it.
     if ((!store || store.source === "google") && await G.refreshForEmail(email)) {
+      store = (await C.getStoreEntitlement(email)) || store;
+    }
+    if ((!store || store.source === "apple") && await A.refreshForEmail(email)) {
       store = (await C.getStoreEntitlement(email)) || store;
     }
 

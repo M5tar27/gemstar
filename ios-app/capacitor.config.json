@@ -1,0 +1,7 @@
+{
+  "appId": "com.gemstaraudio.app",
+  "appName": "Gem Star Audio",
+  "webDir": "www",
+  "server": { "url": "https://gemstaraudio.com", "errorPath": "offline.html", "allowNavigation": ["gemstaraudio.com"] },
+  "ios": { "appendUserAgent": "GemstarApp", "contentInset": "never", "backgroundColor": "#0A0A12" }
+}
