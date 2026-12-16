@@ -27,6 +27,8 @@
 const crypto = require("crypto");
 const C = require("./_lib/common");
 const G = require("./_lib/googleplay");
+const A = require("./_lib/appstore");
+const D = require("./_lib/accountdeletion");
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days — long-lived access token
 const CODE_TTL_SECONDS = 60 * 10;            // 10 minutes — one-time code window
@@ -163,12 +165,21 @@ module.exports = async (req, res) => {
   // function (not its own /api file) to stay inside Vercel Hobby's 12-function limit.
   if (body.purchaseToken) {
     try {
-      const r = await G.verifyAndStore(email, String(body.purchaseToken));
+      // The iPhone app sends store:"apple" with its signed StoreKit transaction.
+      const r = body.store === "apple"
+        ? await A.verifyAndStore(email, String(body.purchaseToken))
+        : await G.verifyAndStore(email, String(body.purchaseToken));
       res.status(r.ok ? 200 : 400).json(r);
     } catch (err) {
-      console.error("google-play verify failed:", err && err.message);
+      console.error("store purchase verify failed:", err && err.message);
       res.status(500).json({ ok: false, reason: "lookup-failed", detail: String((err && err.message) || "").slice(0, 80) });
     }
+    return;
+  }
+
+  // Someone who asked to delete their account can't sign back in (support can undo it within the grace period).
+  if (await D.isPending(email)) {
+    res.status(200).json({ access: false, deleted: true });
     return;
   }
 
@@ -195,6 +206,10 @@ module.exports = async (req, res) => {
     // A Google Play plan that has lapsed or is about to is re-checked with
     // Google first, so renewals keep access and cancellations end it.
     if ((!store || store.source === "google") && await G.refreshForEmail(email)) {
+      store = (await C.getStoreEntitlement(email)) || store;
+    }
+    // Same for an App Store plan (only when Apple API keys are configured).
+    if ((!store || store.source === "apple") && await A.refreshForEmail(email)) {
       store = (await C.getStoreEntitlement(email)) || store;
     }
 

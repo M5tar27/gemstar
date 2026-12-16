@@ -36,6 +36,7 @@
 
 const crypto = require("crypto");
 const C = require("./_lib/common");
+const D = require("./_lib/accountdeletion");
 const TIER_RANK = { starter: 1, mix: 2, unlimited: 3 };
 const VALID_TIERS = Object.keys(TIER_RANK);
 
@@ -220,6 +221,27 @@ module.exports = async (req, res) => {
   const presentedDeviceId = (body.deviceId || "").trim();
   const who = verify(token, presentedDeviceId);
 
+  // In-app "Delete my account" (App Store guideline 5.1.1(v)). Needs a valid
+  // signed-in token for this device AND the person typing DELETE.
+  if (body.action === "delete-account") {
+    if (!who) {
+      res.status(200).json({ ok: false, error: "Please verify your Gemstar account first." });
+      return;
+    }
+    if (String(body.confirm || "").trim().toUpperCase() !== "DELETE") {
+      res.status(200).json({ ok: false, error: "Type DELETE to confirm." });
+      return;
+    }
+    try {
+      const result = await D.requestDeletion(who.email);
+      res.status(200).json(result);
+    } catch (err) {
+      console.error("delete-account failed:", err && err.message);
+      res.status(500).json({ ok: false, error: "Could not delete your account right now. Email Gemstaraudio@gmail.com." });
+    }
+    return;
+  }
+
   if (body.action === "portal") {
     if (!who) {
       res.status(200).json({ ok: false, error: "Please verify your Gemstar account first." });
@@ -234,5 +256,10 @@ module.exports = async (req, res) => {
     return;
   }
 
+  // An account waiting to be deleted no longer counts as signed in.
+  if (who && await D.isPending(who.email)) {
+    res.status(200).json({ valid: false, deleted: true });
+    return;
+  }
   res.status(200).json({ valid: !!who, tier: who ? who.tier : undefined });
 };
