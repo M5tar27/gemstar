@@ -75,9 +75,28 @@ async function storageCheck(req, res) {
   }
 }
 
+// Daily: permanently erases accounts whose 30-day deletion grace period is over
+// (see api/_lib/accountdeletion.js). Same cron auth as storage-check.
+async function purgeDeletions(req, res) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers["authorization"] !== `Bearer ${secret}`) {
+    res.status(401).json({ ok: false, error: "unauthorized" });
+    return;
+  }
+  try {
+    res.status(200).json(await require("./_lib/accountdeletion").purgeDue());
+  } catch (e) {
+    res.status(500).json({ ok: false, error: "purge failed" });
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method === "GET" && req.query && req.query.job === "storage-check") {
     await storageCheck(req, res);
+    return;
+  }
+  if (req.method === "GET" && req.query && req.query.job === "purge-deletions") {
+    await purgeDeletions(req, res);
     return;
   }
   // Always 200 -- this endpoint must never give the browser a reason to
