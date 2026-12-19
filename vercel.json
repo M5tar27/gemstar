@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/log-error?job=storage-check", "schedule": "0 15 * * *" }
+    { "path": "/api/log-error?job=storage-check", "schedule": "0 15 * * *" },
+    { "path": "/api/log-error?job=purge-deletions", "schedule": "30 15 * * *" }
   ]
 }
