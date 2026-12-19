@@ -66,6 +66,17 @@
   }
   .lang-toggle button.active{background:var(--cyan); color:#03191b; font-weight:600;}
 
+  /* ---------------- get the app (store buttons) ---------------- */
+  .get-app{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 12px; padding-block:12px; border-bottom:1px solid var(--line);}
+  .get-app-label{font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-dim);}
+  .store-btn{display:inline-flex; flex-direction:column; justify-content:center; min-width:150px; padding:7px 16px; border-radius:12px; border:1px solid var(--cyan); background:rgba(0,245,255,0.08); color:var(--ink); text-decoration:none; line-height:1.2; font-family:var(--font-display); font-weight:700; font-size:0.95rem; letter-spacing:0.02em; text-align:left;}
+  .store-btn small{display:block; font-family:var(--font-body); font-weight:500; font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim);}
+  a.store-btn:hover, a.store-btn:focus-visible{background:var(--cyan); color:#03191b; outline:none;}
+  a.store-btn:hover small, a.store-btn:focus-visible small{color:#03191b;}
+  .store-btn.store-soon{border-color:var(--line); background:none; color:var(--ink-dim); cursor:default; opacity:0.85; user-select:none;}
+  html.in-app .get-app{display:none!important;}
+  @media (max-width:560px){ .get-app-label{flex-basis:100%; text-align:center;} .store-btn{flex:1 1 140px; min-width:0; max-width:210px;} }
+
   .nav-right{display:flex; align-items:center; gap:10px;}
   /* Small phones (about 360px, the most common Android width): the buttons don't fit beside the logo, so they drop to their own row instead of stretching the page and clipping the popups */
   @media (max-width:480px){
@@ -1643,6 +1654,12 @@
     </div>
   </nav>
 
+  <div class="get-app" id="get-app">
+    <span class="get-app-label" data-i18n="getAppLabel">Get the app</span>
+    <a class="store-btn" id="store-play" href="https://play.google.com/store/apps/details?id=com.gemstaraudio.app&amp;referrer=utm_source%3Dgemstaraudio%26utm_medium%3Dwebsite%26utm_campaign%3Dget_the_app" target="_blank" rel="noopener"><small data-i18n="getItOn">Get it on</small>Google Play</a>
+    <span class="store-btn store-soon" id="store-apple" role="img" aria-label="App Store, coming soon"><small data-i18n="comingSoon">Coming soon</small>App Store</span>
+  </div>
+
   <div id="help-overlay">
     <div class="help-card">
       <div class="help-card-head">
@@ -2576,7 +2593,7 @@
   /* ================= i18n ================= */
   var STR = {
     en:{
-      brand:"GEMSTAR", eyebrow:"M5tar Studio x Gemsquad Productions",
+      brand:"GEMSTAR", getAppLabel:"Get the app", getItOn:"Get it on", comingSoon:"Coming soon", eyebrow:"M5tar Studio x Gemsquad Productions",
       engEyebrow:"Behind The Chain", engTitle:"Two engineers, one chain",
       engSub:"Gemstar runs on two studios' worth of ears — both engineering since 2016.",
       m5tarRole:"M5tar Studio · Mixing & Production",
@@ -2852,7 +2869,7 @@ calibrateSyncTapBtn:"TAP",
       welcomeStep4Desc:"Export MP3 downloads a real MP3 encoded right in your browser. Tap “Need Help?” up top any time for a refresher on what each knob does."
     },
     es:{
-      brand:"GEMSTAR", eyebrow:"M5tar Studio x Gemsquad Productions",
+      brand:"GEMSTAR", getAppLabel:"Descarga la app", getItOn:"Disponible en", comingSoon:"Próximamente", eyebrow:"M5tar Studio x Gemsquad Productions",
       engEyebrow:"Detrás De La Cadena", engTitle:"Dos ingenieros, una cadena",
       engSub:"Gemstar funciona con el oído de dos estudios — ambos ingenieros desde 2016.",
       m5tarRole:"M5tar Studio · Mezcla y Producción",
