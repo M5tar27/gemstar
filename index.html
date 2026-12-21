@@ -2783,9 +2783,9 @@ calibrateSyncTapBtn:"TAP",
       reRecordBtn:"🎤 Re-record", reRecordAria:"Re-record",
       punchInAria:"Punch in on", nudgeAria:"Nudge timing of", nudgeTitle:"Drag this vocal left/right to line it up with the beat (double-click to reset)",
       tlPunchBtn:"🎤 Record from {time}", tlPunchAria:"Keep recording from {time} on the timeline",
-      punchArmedHint:"Punching in at {time} — tap Record, sing the new bit, then tap Stop (or press Space). It lands on its own new track; your original vocal stays untouched.",
+      punchArmedHint:"Punching in at {time} — tap Record, sing the new bit, then tap Stop (or press Space). It is added onto this same track from that spot, so the rest of your vocal stays. Not happy? Tap Re-record.",
       punchTrackName:"Punch in {time}",
-      trackPunchedToast:'Punch in added as new track "{name}"',
+      trackPunchedToast:'Recorded onto "{name}"',
       punchTooShort:"Didn't catch enough there — try the punch again.",
       removeLeadBtn:"🗑 Remove", removeLeadAria:"Remove the lead vocal",
       undoToastBtn:"Undo", trackRemovedToast:'"{name}" removed', trackReRecordedToast:'"{name}" re-recorded',
@@ -3059,9 +3059,9 @@ calibrateSyncTapBtn:"TOCAR",
       reRecordBtn:"🎤 Regrabar", reRecordAria:"Regrabar",
       punchInAria:"Hacer punch in en", nudgeAria:"Ajustar tiempo de", nudgeTitle:"Arrastra esta voz a izquierda/derecha para alinearla con el beat (doble clic para restablecer)",
       tlPunchBtn:"🎤 Grabar desde {time}", tlPunchAria:"Seguir grabando desde {time} en la línea de tiempo",
-      punchArmedHint:"Punch in en {time} — toca Grabar, canta la parte nueva y luego toca Detener (o presiona Espacio). Queda en su propia pista nueva; tu voz original no se toca.",
+      punchArmedHint:"Punch in en {time} — toca Grabar, canta la parte nueva y luego toca Detener (o presiona Espacio). Se agrega en esta misma pista desde ese punto, así que el resto de tu voz se queda. ¿No te gustó? Toca Regrabar.",
       punchTrackName:"Punch in {time}",
-      trackPunchedToast:'Punch in agregado como pista nueva "{name}"',
+      trackPunchedToast:'Grabado en "{name}"',
       punchTooShort:"No se captó suficiente ahí — intenta el punch de nuevo.",
       removeLeadBtn:"🗑 Quitar", removeLeadAria:"Quitar la voz principal",
       undoToastBtn:"Deshacer", trackRemovedToast:'"{name}" eliminada', trackReRecordedToast:'"{name}" regrabada',
@@ -3477,12 +3477,20 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
      a knob after a brief hold (GS_TOUCH_HOLD_MS) without moving; if the finger starts to move
      before that, the knob lets go and the page scrolls normally. Once grabbed, the page is locked
      (touchmove is cancelled) so sliding up/down only moves the knob. Mouse and pen are unchanged. */
-  var GS_TOUCH_HOLD_MS = 170, GS_TOUCH_SLOP = 8;
+  var GS_TOUCH_HOLD_MS = 220, GS_TOUCH_SLOP = 8, GS_SCROLL_QUIET_MS = 250;
+  var gsKnobScrollAt = 0, gsKnobGates = [];
+  window.addEventListener("scroll", function(){
+    gsKnobScrollAt = Date.now();
+    for (var gi = 0; gi < gsKnobGates.length; gi++){ if (gsKnobGates[gi].active && !gsKnobGates[gi].engaged) gsKnobGates[gi].stop(); }
+  }, {passive:true, capture:true});
   function gemTouchGate(knob, onEngage){
     var t = {active:false, engaged:false, timer:0, x:0, y:0, cy:0};
     knob.addEventListener("touchmove", function(e){ if (t.engaged && e.cancelable) e.preventDefault(); }, {passive:false});
+    gsKnobGates.push(t);
     t.start = function(e){
-      t.stop(); t.active = true; t.x = e.clientX; t.y = e.clientY; t.cy = e.clientY;
+      t.stop();
+      if (Date.now() - gsKnobScrollAt < GS_SCROLL_QUIET_MS) return; // page was just scrolling: this touch is a scroll catch, not a knob grab
+      t.active = true; t.x = e.clientX; t.y = e.clientY; t.cy = e.clientY;
       t.timer = setTimeout(function(){
         if (!t.active) return;
         t.engaged = true;
@@ -3553,6 +3561,7 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
       }, LONG_PRESS_MS);
     });
     knob.addEventListener("pointermove", function(e){
+      if (dragging && e.pointerType !== "touch" && e.buttons === 0){ dragging = false; clearLongPress(); return; }
       if (Math.abs(e.clientX - downX) > LONG_PRESS_TOLERANCE || Math.abs(e.clientY - downY) > LONG_PRESS_TOLERANCE){
         moved = true;
         clearLongPress();
@@ -3601,14 +3610,8 @@ if (window.gemstarBpmUI) window.gemstarBpmUI.render();
     });
     // native dblclick as a harmless fallback (fires for real mouse double-clicks)
     knob.addEventListener("dblclick", function(){ showKnobInfo(id, knob); });
-    knob.addEventListener("wheel", function(e){
-      // Scrolling the page with the pointer resting over a knob must never turn it, so the wheel
-      // only fine-tunes a knob when Option/Alt is held (arrow keys and dragging still work as before).
-      if (!e.altKey || document.activeElement !== knob) return;
-      e.preventDefault();
-      if (isKnobLocked(id)){ openTierGate("knob:" + id); return; }
-      setKnob(id, values[id] + (e.deltaY < 0 ? 2 : -2));
-    }, {passive:false});
+    // No wheel handler on purpose: scrolling the page (mouse wheel, trackpad, Magic Mouse) must NEVER turn a knob.
+    // Knobs move only by dragging them, the arrow keys while focused, or a mapped MIDI control.
     knob.addEventListener("keydown", function(e){
       var isArrow = e.key === "ArrowUp" || e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft";
       if (isKnobLocked(id)){
@@ -7662,7 +7665,7 @@ interfaceWarnEl: document.getElementById("record-interface-tip"),
     punchStartSeconds = startSec;
     punchPrevBuffer = buf;
     punchPrevFile = tr._file;
-    // Punch In always records onto a NEW track in the extra-vocal panel -- the original take is never touched.
+    // Punch In records through the extra-vocal panel's recorder but lands on the SAME track (see that panel's onCaptured).
     {
       reRecordExtraTarget = null;
       reRecordExtraPrevBuffer = null;
@@ -8350,7 +8353,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     deviceSelector: extraDeviceSelector,
     isPunchTarget: function(){ return !!punchModeTarget; },
     canStart: function(){
-      if (reRecordExtraTarget) return true; // replacing an existing track, not adding one -- the track-count cap doesn't apply (a punch-in lands on a NEW track, so the cap does apply)
+      if (reRecordExtraTarget || punchModeTarget) return true; // replacing / recording onto an existing track, not adding one -- the track-count cap doesn't apply
       if (totalVocalTrackCount() >= maxVocalTracks()){
         alert(STR[lang].recordCapReached
           .replace("{max}", String(maxVocalTracks()))
@@ -8364,50 +8367,50 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     // the first instead of replacing it.
     onCaptured: function(file){
       if (punchModeTarget){
-        // Punch In now records onto its OWN new track (silent up to the punch point, so it sits exactly where
-        // it was sung) -- the original vocal is never cut or replaced. Panel stays open: hitting Start again
-        // without Cancel makes another punch attempt; Re-record removes the last one.
+        // Record-from-here / Punch In goes onto the SAME track it was armed on: the new take is spliced in at the
+        // chosen spot (past the end of the vocal = it simply continues where you left off), so it never needs a
+        // free track slot. Panel stays open: Start again redoes the take against the original (punchPrevBuffer
+        // stays fixed at "before any punch this session"), Re-record puts the original back, Undo toast too.
+        var punchTarget = punchModeTarget;
         var punchStart = punchStartSeconds;
+        var prevBuf = punchPrevBuffer, prevFile = punchPrevFile;
+        var isLeadPunch = (punchTarget === leadTrack);
         decodeAudioFile(file).then(function(capturedBuf){
           if (!capturedBuf){ audioReadError(); return; }
-          var newSeg = trimPunchPreroll(capturedBuf.getChannelData(0), capturedBuf.sampleRate, punchStart);
-          if (!newSeg || newSeg.length < Math.round(0.1 * capturedBuf.sampleRate)){
+          var sr2 = capturedBuf.sampleRate;
+          var newSeg = trimPunchPreroll(capturedBuf.getChannelData(0), sr2, punchStart);
+          if (!newSeg || newSeg.length < Math.round(0.1 * sr2)){
             alert(STR[lang].punchTooShort);
             return;
           }
-          if (totalVocalTrackCount() >= maxVocalTracks()){
-            alert(STR[lang].recordCapReached.replace("{max}", String(maxVocalTracks())).replace("{plan}", planLabelFor(currentPlan)));
-            return;
-          }
-          var sr2 = capturedBuf.sampleRate;
-          var lead0 = Math.max(0, Math.round(punchStart * sr2));
-          var full = new Float32Array(lead0 + newSeg.length);
-          full.set(newSeg, lead0);
-          var fade = Math.min(Math.round(PUNCH_CROSSFADE_SEC * sr2), Math.floor(newSeg.length / 2));
-          for (var fi = 0; fi < fade; fi++){
-            var g = (fi + 1) / (fade + 1);
-            full[lead0 + fi] *= g;
-            full[full.length - 1 - fi] *= g;
-          }
-          var pName = STR[lang].punchTrackName.replace("{time}", fmtRecordTime(punchStart));
-          var pBuf = ctx.createBuffer(1, full.length, sr2);
-          pBuf.getChannelData(0).set(full);
-          var pFile = new File([encodeWavBlob(full, sr2)], pName + ".wav", {type:"audio/wav"});
+          // The playhead is on the timeline; the track's own audio may be nudged earlier/later than that.
+          var bufStart = Math.max(0, punchStart - trackNudgeSec(punchTarget));
+          var spliced = splicePunchBuffer(prevBuf, bufStart, newSeg);
+          if (!spliced) return;
+          var splicedFile = new File([encodeWavBlobMultiChannel(spliced)], "gemstar-punch.wav", {type:"audio/wav"});
           var wasPlaying = isPlaying;
           if (wasPlaying) stopPlayback();
-          if (lastCapturedExtraVocal && extraVocals.indexOf(lastCapturedExtraVocal) >= 0) removeExtraVocal(lastCapturedExtraVocal, {silent: true}); // a retry replaces the previous attempt
-          var pt = pushExtraVocal(pName, pBuf);
-          pt._file = pFile;
-          lastCapturedExtraVocal = pt;
-          renderExtraVocals();
+          if (isLeadPunch){
+            audioBuffer = spliced;
+            leadTrack.originalBuffer = null;
+            leadTrack.cutUndoBuffer = null;
+            leadTrack._file = splicedFile; // keeps autosave/cloud-sync in step with the splice
+            showPlayerForLoadedVocal();
+          } else {
+            punchTarget.buffer = spliced;
+            punchTarget._file = splicedFile;
+            punchTarget.originalBuffer = null;
+            punchTarget.cutUndoBuffer = null;
+            renderExtraVocals();
+          }
           afterVocalSetChanged();
           loopPunchedSection(punchStart, punchStart + (newSeg.length / sr2));
           if (wasPlaying) startPlayback();
-          showUndoToast(STR[lang].trackPunchedToast.replace("{name}", pName), function(){
+          showUndoToast(STR[lang].trackPunchedToast.replace("{name}", isLeadPunch ? trackNameEl.textContent : punchTarget.name), function(){
             var wp = isPlaying;
             if (wp) stopPlayback();
-            removeExtraVocal(pt, {silent: true});
-            if (lastCapturedExtraVocal === pt) lastCapturedExtraVocal = null;
+            if (isLeadPunch){ audioBuffer = prevBuf; leadTrack._file = prevFile; showPlayerForLoadedVocal(); }
+            else { punchTarget.buffer = prevBuf; punchTarget._file = prevFile; renderExtraVocals(); }
             afterVocalSetChanged();
             if (wp) startPlayback();
           });
@@ -8456,6 +8459,13 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
       // Cancel is what closes it once you're happy with the take.
     },
     onRetry: function(){
+      if (punchModeTarget){
+        // Put the track back the way it was before this recording; the next Start measures against the original again.
+        if (punchModeTarget === leadTrack){ audioBuffer = punchPrevBuffer; leadTrack._file = punchPrevFile; showPlayerForLoadedVocal(); }
+        else { punchModeTarget.buffer = punchPrevBuffer; punchModeTarget._file = punchPrevFile; renderExtraVocals(); }
+        afterVocalSetChanged();
+        return;
+      }
       if (reRecordExtraTarget){
         reRecordExtraTarget.buffer = reRecordExtraPrevBuffer;
         reRecordExtraTarget._file = reRecordExtraPrevFile;
@@ -9154,6 +9164,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
       }, LP_MS);
     });
     knob.addEventListener("pointermove", function(e){
+      if (dragging && e.pointerType !== "touch" && e.buttons === 0){ dragging = false; return; }
       if (Math.abs(e.clientY-downY) > LP_TOL){ moved=true; clearLP(); }
       if (e.pointerType === "touch"){
         var tst = tgate.track(e);
@@ -9172,11 +9183,7 @@ interfaceWarnEl: document.getElementById("extra-record-interface-tip"),
     knob.addEventListener("pointerleave", function(){
       if (!dragging && document.activeElement === knob) knob.blur();
     });
-    knob.addEventListener("wheel", function(e){
-      if (!e.altKey || document.activeElement !== knob) return; // page scrolling never turns a knob; Option+wheel fine-tunes
-      e.preventDefault();
-      setVal(Math.round((track.level==null?1:track.level)*100) + (e.deltaY < 0 ? 2 : -2));
-    }, {passive:false});
+    // No wheel handler on purpose: page scrolling never turns a fader.
     knob.addEventListener("keydown", function(e){
       var isArrow = e.key==="ArrowUp"||e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="ArrowLeft";
       if (!isArrow) return;
