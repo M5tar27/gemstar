@@ -448,6 +448,22 @@
     .voice-fab-wrap .voice-fab, .voice-fab-wrap .voice-fab .gem-orb{width:50px; height:50px;}
   }
 
+
+  /* ---------- PHONE-ONLY studio tidy-up ---------- */
+  @media (max-width:560px){
+    /* the "Free to try" box is gone on phones: just the Try Free button in the hero (pricing + $3.99 export stay in the Plans section and the plan gate) */
+    .free-tier-title, #single-export-btn, .free-tier-note, #inline-subscribe-btn{display:none !important;}
+    /* How it works first, then Your plan, then Step 1 */
+    .transport > #howto-strip{order:1;}
+    .transport > .plan-select-row{order:2;}
+    /* brighter dashed outlines on the drop / record steps so they are easy to see */
+    .transport > #beat-drop, .transport #record-panel, .transport #extra-record-panel, .transport #dropzone{
+      border:2px dashed rgba(0,245,255,0.9);
+      background:linear-gradient(180deg, rgba(60,120,150,0.30), rgba(40,80,115,0.22));
+      box-shadow:0 0 14px rgba(0,245,255,0.28), inset 0 0 16px rgba(0,245,255,0.07);
+    }
+  }
+
   /* ---------------- console panel ---------------- */
   .console{
     background:radial-gradient(120% 140% at 50% -10%, #1a1a2c 0%, var(--bg-panel) 55%, #0d0d16 100%);
@@ -1307,6 +1323,15 @@
   .tier-cta.tier-cta-current:hover{border-color:var(--gem); color:var(--gem);}
   .pricing-verify-note{margin:14px auto 0; max-width:640px; text-align:center; font-size:0.8rem; color:var(--ink-muted, #888);}
   .pricing-verify-note a{color:var(--gem); text-decoration:underline; margin-left:4px;}
+
+  /* contact us */
+  .contact-box{background:var(--bg-panel); border:1px solid var(--line); border-radius:12px; padding:32px clamp(18px,4vw,48px); text-align:center;}
+  .contact-box h2{font-family:var(--font-display); font-size:1.3rem; margin:0 0 10px; color:var(--ink);}
+  .contact-box p{color:var(--ink-muted); font-size:0.92rem; margin:0 auto 16px; max-width:46ch;}
+  .contact-actions{display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; justify-content:center;}
+  .contact-btn{display:inline-block; text-decoration:none; padding:14px 28px; font-size:0.95rem;}
+  .contact-alt{color:var(--cyan); font-size:0.88rem; text-decoration:underline; padding:10px 6px;}
+  .contact-box .contact-addr{margin:14px auto 0; font-size:0.85rem; color:var(--ink-dim); user-select:all;}
 
   /* waitlist */
   .waitlist-box{
@@ -2516,28 +2541,15 @@
 
   <hr class="divider" />
 
-  <section id="waitlist">
-    <div class="waitlist-box">
-      <div class="waitlist-copy">
-        <h2 data-i18n="wlTitle">Not ready to subscribe?</h2>
-        <p data-i18n="wlSub">Join the list and we'll email you about new features, plans, and updates.</p>
+  <section id="contact-us">
+    <div class="contact-box">
+      <h2 data-i18n="ctTitle">Contact us</h2>
+      <p data-i18n="ctSub">Questions, feedback, or need help? Email us. We read every message.</p>
+      <div class="contact-actions">
+        <a class="btn-submit contact-btn" id="ct-gmail" href="https://mail.google.com/mail/?view=cm&fs=1&to=Gemstaraudio%40gmail.com&su=Gemstar%20feedback%20or%20help" target="_blank" rel="noopener noreferrer" data-i18n="ctGmail">Open in Gmail</a>
+        <a class="contact-alt" id="ct-mailto" href="mailto:Gemstaraudio@gmail.com?subject=Gemstar%20feedback%20or%20help" data-i18n="ctMail">Use my email app</a>
       </div>
-      <form class="waitlist" id="waitlist-form">
-        <div class="field">
-          <label for="wl-email" data-i18n="emailLabel">Email</label>
-          <input id="wl-email" name="email" type="email" required autocomplete="email" />
-        </div>
-        <div class="field">
-          <label for="wl-plan" data-i18n="planLabel">Plan you're interested in</label>
-          <select id="wl-plan" name="plan">
-            <option value="Starter — $19.99/mo">Starter — $19.99/mo</option>
-            <option value="Mix — $49.99/mo" selected>Mix — $49.99/mo</option>
-            <option value="Unlimited — $99.99/mo">Unlimited — $99.99/mo</option>
-          </select>
-        </div>
-        <button class="btn-submit" type="submit" id="wl-submit" data-i18n="wlSubmit">Notify Me</button>
-        <p class="form-status" id="wl-status" role="status" aria-live="polite"></p>
-      </form>
+      <p class="contact-addr">Gemstaraudio@gmail.com</p>
     </div>
   </section>
 
@@ -2819,6 +2831,7 @@ calibrateSyncTapBtn:"TAP",
       pricingCurrent:"✓ Your current plan", pricingManage:"Change or cancel plan",
       pricingVerifyNote:"Already subscribed, on the website or in the app? Verify your plan first so you don't pay twice.", pricingVerifyLink:"Verify my plan →",
       singleExportBtn:"Export 1 track for $3.99 — no commitment",
+      ctTitle:"Contact us", ctSub:"Questions, feedback, or need help? Email us. We read every message.", ctGmail:"Open in Gmail", ctMail:"Use my email app",
       wlTitle:"Not ready to subscribe?", wlSub:"Join the list and we'll email you about new features, plans, and updates.",
       emailLabel:"Email", planLabel:"Plan you're interested in", wlSubmit:"Notify Me",
       wlOk:"You're on the list — we'll keep you posted.",
@@ -3095,6 +3108,7 @@ calibrateSyncTapBtn:"TOCAR",
       pricingCurrent:"✓ Tu plan actual", pricingManage:"Cambiar o cancelar plan",
       pricingVerifyNote:"¿Ya estás suscrito, en la web o en la app? Verifica tu plan primero para no pagar dos veces.", pricingVerifyLink:"Verificar mi plan →",
       singleExportBtn:"Exporta 1 pista por $3.99 — sin compromiso",
+      ctTitle:"Contáctanos", ctSub:"¿Preguntas, comentarios o necesitas ayuda? Escríbenos. Leemos cada mensaje.", ctGmail:"Abrir en Gmail", ctMail:"Usar mi app de correo",
       wlTitle:"¿Aún no te suscribes?", wlSub:"Únete a la lista y te avisaremos sobre nuevas funciones, planes y novedades.",
       emailLabel:"Correo", planLabel:"Plan de tu interés", wlSubmit:"Avísenme",
       wlOk:"Estás en la lista — te mantendremos al tanto.",
@@ -13785,43 +13799,6 @@ reader.readAsText(file);
       btnStems.disabled = false; btnExport.disabled = false;
     }
   }
-
-  /* ---------- waitlist ---------- */
-  // Talks to /api/waitlist (a real Vercel function that emails the signup
-  // to the studio inbox via Resend) instead of the old window.claude.use("db")
-  // capability, which only exists inside Claude's own artifact preview and
-  // always failed on the real site.
-  var wlForm = document.getElementById("waitlist-form");
-  var wlStatus = document.getElementById("wl-status");
-  var wlSubmit = document.getElementById("wl-submit");
-  wlForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var email = document.getElementById("wl-email").value.trim();
-    var plan = document.getElementById("wl-plan").value;
-    if (!email) return;
-    wlSubmit.disabled = true;
-    fetch("/api/waitlist", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ email: email, plan: plan })
-    }).then(function(r){ return r.json(); }).then(function(data){
-      if (!data || !data.ok){
-        wlStatus.textContent = STR[lang].wlErr;
-        wlStatus.className = "form-status err";
-        wlSubmit.disabled = false;
-        return;
-      }
-      wlForm.reset();
-      document.getElementById("wl-plan").value = "Mix — $49.99/mo";
-      wlStatus.textContent = STR[lang].wlOk;
-      wlStatus.className = "form-status ok";
-      wlSubmit.disabled = false;
-    }).catch(function(){
-      wlStatus.textContent = STR[lang].wlErr;
-      wlStatus.className = "form-status err";
-      wlSubmit.disabled = false;
-    });
-  });
 
   /* ---------- free-tier email capture ----------
      A one-time, skippable nudge for Starter (free) plan users -- lets the
