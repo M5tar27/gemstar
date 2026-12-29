@@ -76,6 +76,14 @@
   a.store-btn:hover small, a.store-btn:focus-visible small{color:#03191b;}
   .store-btn.store-soon{border-color:var(--line); background:none; color:var(--ink-dim); cursor:default; opacity:0.85; user-select:none;}
   html.in-app .get-app{display:none!important;}
+  /* Hero "Try Free" button + landing anchors (#try / #studio) for ads */
+  .hero-try{display:block; width:max-content; max-width:100%; box-sizing:border-box; margin:18px auto 0; padding:14px 34px; border-radius:12px; background:var(--cyan); color:#03191b; font-family:var(--font-display); font-weight:700; font-size:1.05rem; letter-spacing:0.02em; text-decoration:none; box-shadow:0 0 24px rgba(0,245,255,0.35); transition:transform .15s ease, filter .15s ease;}
+  .hero-try:hover, .hero-try:focus-visible{filter:brightness(1.08); transform:translateY(-1px); outline:none;}
+  html.in-app .hero-try{display:none!important;}
+  .hero-try + .install-app-btn:not([hidden]){display:block; margin:12px auto 0;}
+  #try, #studio{display:block; height:0; scroll-margin-top:10px;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
   @media (max-width:560px){ .get-app-label{flex-basis:100%; text-align:center;} .store-btn{flex:1 1 140px; min-width:0; max-width:210px;} }
 
   .nav-right{display:flex; align-items:center; gap:10px;}
@@ -418,6 +426,27 @@
   .ba-tag-before{color:var(--ink-muted); border:1px solid var(--line-strong);}
   .ba-tag-after{color:#03191b; background:linear-gradient(90deg, var(--cyan), var(--gem));}
   .ba-card audio{width:100%; color-scheme:dark;}
+
+
+  /* ---------- PHONE-ONLY compact demo box (desktop keeps the original two-artist layout) ---------- */
+  .bam{display:none;}
+  @media (max-width:560px){
+    .before-after{display:none;}
+    .bam{display:block; margin:0 auto 16px; background:var(--bg-panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px 12px;}
+    .bam-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+    .bam-label{font-family:var(--font-display); font-size:0.62rem; letter-spacing:0.16em; color:var(--ink-muted); text-transform:uppercase; margin:0; text-align:left;}
+    .bam-tabs{display:flex; gap:3px; padding:3px; border:1px solid var(--line); border-radius:999px; flex:0 0 auto;}
+    .bam-tab{border:none; background:none; color:var(--ink-dim); font-family:var(--font-display); font-weight:700; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; padding:7px 14px; min-height:34px; border-radius:999px; cursor:pointer;}
+    .bam-tab.active{background:linear-gradient(90deg, var(--cyan), var(--gem)); color:#03191b;}
+    .bam-pane{display:flex; flex-direction:column; gap:6px;}
+    .bam-row{display:flex; align-items:center; gap:8px;}
+    .bam-tag{flex:0 0 58px; text-align:center; font-family:var(--font-display); font-weight:700; font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; padding:5px 0; border-radius:999px;}
+    .bam-before{color:var(--ink-muted); border:1px solid var(--line-strong);}
+    .bam-after{color:#03191b; background:linear-gradient(90deg, var(--cyan), var(--gem));}
+    .bam-row audio{flex:1 1 auto; min-width:0; width:100%; height:38px; color-scheme:dark;}
+    .hero-copy{padding-block:22px 16px;} .hero-copy .eyebrow{margin-bottom:10px; font-size:0.62rem; letter-spacing:0.22em;} .hero-copy .sub-headline{font-size:0.92rem;} h1.headline{margin-bottom:10px;} .hero-try{margin-top:14px;} .get-app{padding-block:8px;}
+    .voice-fab-wrap .voice-fab, .voice-fab-wrap .voice-fab .gem-orb{width:50px; height:50px;}
+  }
 
   /* ---------------- console panel ---------------- */
   .console{
@@ -1773,6 +1802,7 @@
     <p class="eyebrow" data-i18n="eyebrow">M5tar Studio x Gemsquad Productions</p>
     <h1 class="headline" data-i18n-html="headline">Your beat. Your voice. <em>Our ears.</em></h1>
     <p class="sub-headline" data-i18n="subheadline">Drop both in and hear them sit together. AI mixing, studio polish without the studio wait — collaborate with anyone, anywhere in the world.</p>
+    <a class="hero-try" id="hero-try" href="#try" data-i18n="heroTry">Try Free</a>
     <button type="button" class="install-app-btn" id="btn-install-app" data-i18n="installBtn" hidden>📲 Install Gemstar app</button>
   </header>
   <div class="install-help" id="install-help" hidden role="dialog" aria-modal="true" aria-labelledby="install-help-title">
@@ -1809,6 +1839,51 @@
     </div>
   </section>
 
+  <section class="bam" aria-label="Before and after example">
+    <div class="bam-head">
+      <p class="bam-label">Hear the difference</p>
+      <div class="bam-tabs" role="tablist" aria-label="Choose an artist">
+        <button type="button" class="bam-tab active" role="tab" aria-selected="true" data-ba="jewels">Jewels</button>
+        <button type="button" class="bam-tab" role="tab" aria-selected="false" data-ba="m5tar">M5tar</button>
+      </div>
+    </div>
+    <div class="bam-pane" data-pane="jewels">
+      <div class="bam-row"><span class="bam-tag bam-before">Before</span><audio controls preload="none" src="demo/gemstar_before_v3.mp3"></audio></div>
+      <div class="bam-row"><span class="bam-tag bam-after">After</span><audio controls preload="none" src="demo/gemstar_after_v2.mp3"></audio></div>
+    </div>
+    <div class="bam-pane" data-pane="m5tar" hidden>
+      <div class="bam-row"><span class="bam-tag bam-before">Before</span><audio controls preload="none" src="demo/m5tar_before_v3.mp3"></audio></div>
+      <div class="bam-row"><span class="bam-tag bam-after">After</span><audio controls preload="none" src="demo/m5tar_after_v1.mp3"></audio></div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var sec=document.querySelector('.bam'); if(!sec) return;
+    var tabs=sec.querySelectorAll('.bam-tab'), panes=sec.querySelectorAll('.bam-pane');
+    tabs.forEach(function(t){ t.addEventListener('click',function(){
+      var k=t.getAttribute('data-ba');
+      tabs.forEach(function(x){ var on=x===t; x.classList.toggle('active',on); x.setAttribute('aria-selected',on?'true':'false'); });
+      panes.forEach(function(p){ var on=p.getAttribute('data-pane')===k; p.hidden=!on; if(!on) p.querySelectorAll('audio').forEach(function(a){ try{a.pause();}catch(e){} }); });
+    }); });
+    sec.addEventListener('play',function(e){ sec.querySelectorAll('audio').forEach(function(a){ if(a!==e.target) try{a.pause();}catch(x){} }); },true);
+  })();
+  </script>
+
+  <script>
+  /* Phones: "Try Free" (and ads linking to /#try) jump straight to the beat/vocal area, not the plan cards above it. Desktop is unchanged. */
+  (function(){
+    var mq=window.matchMedia('(max-width:560px)');
+    function goStudio(smooth){
+      var t=document.getElementById('beat-drop'); if(!t||!mq.matches) return false;
+      var y=t.getBoundingClientRect().top+window.pageYOffset-12;
+      window.scrollTo({top:y,behavior:smooth?'smooth':'auto'}); return true;
+    }
+    var b=document.getElementById('hero-try');
+    if(b) b.addEventListener('click',function(e){ if(goStudio(true)) e.preventDefault(); });
+    if(location.hash==='#try') window.addEventListener('load',function(){ setTimeout(function(){ goStudio(false); },350); });
+  })();
+  </script>
+  <span id="try"></span><span id="studio"></span>
   <div class="console" id="gemstar-console">
     <div id="clip-overlay" role="dialog" aria-modal="true" aria-labelledby="clip-title-h">
       <div class="clip-card">
@@ -2640,7 +2715,7 @@
   /* ================= i18n ================= */
   var STR = {
     en:{
-      brand:"GEMSTAR", getAppLabel:"Get the app", getItOn:"Get it on", comingSoon:"Coming soon", eyebrow:"M5tar Studio x Gemsquad Productions",
+      brand:"GEMSTAR", heroTry:"Try Free", getAppLabel:"Get the app", getItOn:"Get it on", comingSoon:"Coming soon", eyebrow:"M5tar Studio x Gemsquad Productions",
       engEyebrow:"Behind The Chain", engTitle:"Two engineers, one chain",
       engSub:"Gemstar runs on two studios' worth of ears — both engineering since 2016.",
       m5tarRole:"M5tar Studio · Mixing & Production",
@@ -2916,7 +2991,7 @@ calibrateSyncTapBtn:"TAP",
       welcomeStep4Desc:"Export MP3 downloads a real MP3 encoded right in your browser. Tap “Need Help?” up top any time for a refresher on what each knob does."
     },
     es:{
-      brand:"GEMSTAR", getAppLabel:"Descarga la app", getItOn:"Disponible en", comingSoon:"Próximamente", eyebrow:"M5tar Studio x Gemsquad Productions",
+      brand:"GEMSTAR", heroTry:"Prueba gratis", getAppLabel:"Descarga la app", getItOn:"Disponible en", comingSoon:"Próximamente", eyebrow:"M5tar Studio x Gemsquad Productions",
       engEyebrow:"Detrás De La Cadena", engTitle:"Dos ingenieros, una cadena",
       engSub:"Gemstar funciona con el oído de dos estudios — ambos ingenieros desde 2016.",
       m5tarRole:"M5tar Studio · Mezcla y Producción",
@@ -16774,6 +16849,11 @@ if (!st) { leadValues = Object.assign({}, DEFAULT_VALUES); if (editTarget === "l
     #social-rail svg .f{ fill:currentColor; stroke:none; }
     #social-rail a::after{ content:attr(data-tip); position:absolute; left:58px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:0.78rem; font-weight:600; padding:5px 10px; border-radius:8px; background:#101018; color:#EAF0FF; border:1px solid rgba(0,245,255,0.3); opacity:0; pointer-events:none; transition:opacity .15s; }
     #social-rail a:hover::after, #social-rail a:focus-visible::after{ opacity:1; }
+    @media (max-width:560px){
+      /* On phones the social icons become a footer row instead of floating over the page text */
+      #social-rail{ position:static; flex-direction:row; justify-content:center; gap:14px; padding:18px 0 96px; }
+      #social-rail a{ width:44px; height:44px; }
+    }
     @media (max-width:700px){
       #social-rail{ left:14px; gap:8px; }
       #social-rail a{ width:42px; height:42px; }
